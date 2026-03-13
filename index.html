@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="page-title">ระบบจองห้องแผนกมัธยมปลาย โรงเรียนราชินีบน</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --pink:#FF6B9D;--pink-light:#FFB3CD;--pink-pale:#FFF0F6;--pink-dark:#E0457A;
+  --blue:#1E40AF;--blue-royal:#2563EB;--blue-light:#DBEAFE;--blue-pale:#EFF6FF;
+  --white:#FFFFFF;--gray-50:#F9FAFB;--gray-100:#F3F4F6;--gray-200:#E5E7EB;
+  --gray-400:#9CA3AF;--gray-600:#4B5563;--gray-800:#1F2937;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.1);--shadow:0 4px 16px rgba(30,64,175,0.12);
+  --shadow-lg:0 8px 32px rgba(30,64,175,0.18);--radius:12px;--radius-sm:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Prompt',sans-serif;background:linear-gradient(135deg,#EFF6FF 0%,#FFF0F6 50%,#EFF6FF 100%);min-height:100vh;color:var(--gray-800);}
+
+/* ── HEADER ── */
+header{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-royal) 50%,#7C3AED 100%);padding:0;box-shadow:var(--shadow-lg);position:relative;overflow:hidden;}
+header::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='40' cy='40' r='2' fill='white' fill-opacity='0.06'/%3E%3C/svg%3E");pointer-events:none;}
+.header-inner{display:flex;align-items:center;justify-content:center;gap:20px;padding:20px 32px 16px;flex-wrap:wrap;position:relative;z-index:1;}
+.logo-wrap{width:88px;height:88px;border-radius:50%;border:3px solid rgba(255,255,255,0.95);background:white;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;box-shadow:0 0 0 6px rgba(255,255,255,0.15),0 6px 24px rgba(0,0,0,0.3);animation:logoPulse 3s ease-in-out infinite alternate;padding:4px;}
+@keyframes logoPulse{from{box-shadow:0 0 0 5px rgba(255,255,255,0.15),0 6px 24px rgba(0,0,0,0.3);}to{box-shadow:0 0 0 8px rgba(255,255,255,0.25),0 8px 32px rgba(0,0,0,0.4);}}
+.logo-wrap img{width:78px;height:78px;object-fit:contain;display:block;}
+.logo-placeholder{font-size:36px;}
+.header-text{text-align:center;}
+.header-text h1{font-size:clamp(18px,3vw,26px);font-weight:800;color:white;line-height:1.2;text-shadow:0 2px 8px rgba(0,0,0,0.2);}
+.header-text .school-name{font-size:clamp(14px,2.5vw,20px);font-weight:600;color:var(--pink-light);margin-top:2px;}
+.header-text .en-title{font-size:clamp(11px,1.5vw,14px);font-weight:400;color:rgba(255,255,255,0.75);letter-spacing:3px;margin-top:4px;text-transform:uppercase;}
+.header-divider{height:3px;background:linear-gradient(to right,transparent,var(--pink-light),white,var(--pink-light),transparent);}
+/* Sync status indicator */
+.sync-indicator{position:absolute;top:12px;right:16px;z-index:10;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,0.25);padding:5px 12px;border-radius:20px;font-size:12px;color:white;}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#9CA3AF;}
+.sync-dot.synced{background:#10B981;animation:pulse 2s infinite;}
+.sync-dot.syncing{background:#F59E0B;animation:spin 1s linear infinite;}
+.sync-dot.error{background:#EF4444;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── TABS ── */
+nav.tabs{background:white;display:flex;justify-content:center;gap:0;box-shadow:var(--shadow-sm);overflow-x:auto;}
+.tab-btn{padding:14px 28px;border:none;background:transparent;font-family:'Prompt',sans-serif;font-size:14px;font-weight:600;color:var(--gray-600);cursor:pointer;border-bottom:3px solid transparent;transition:all 0.25s;white-space:nowrap;display:flex;align-items:center;gap:8px;}
+.tab-btn:hover{color:var(--blue-royal);background:var(--blue-pale);}
+.tab-btn.active{color:var(--blue-royal);border-bottom-color:var(--pink);background:var(--blue-pale);}
+
+/* ── MAIN ── */
+main{max-width:1300px;margin:0 auto;padding:24px 16px 40px;}
+.section{display:none;animation:fadeIn 0.35s ease;}
+.section.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CALENDAR ── */
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+.cal-nav{display:flex;align-items:center;gap:10px;}
+.cal-nav-btn{width:38px;height:38px;border-radius:50%;border:2px solid var(--pink);background:white;color:var(--pink);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;font-weight:700;}
+.cal-nav-btn:hover{background:var(--pink);color:white;}
+.cal-month-title{font-size:20px;font-weight:700;color:var(--blue);min-width:160px;text-align:center;}
+.cal-today-btn{padding:8px 20px;background:var(--blue-royal);color:white;border:none;border-radius:20px;font-family:'Prompt',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;box-shadow:var(--shadow-sm);}
+.cal-today-btn:hover{background:var(--blue);transform:translateY(-1px);}
+.cal-jumper{display:flex;gap:8px;align-items:center;}
+.cal-jumper select{padding:7px 14px;border:2px solid var(--pink-light);border-radius:20px;font-family:'Prompt',sans-serif;font-size:13px;font-weight:600;color:var(--blue);background:white;cursor:pointer;outline:none;transition:border-color 0.2s;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FF6B9D' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:32px;}
+.cal-jumper select:focus{border-color:var(--pink);}
+.add-booking-btn{padding:10px 24px;background:linear-gradient(135deg,var(--pink),var(--pink-dark));color:white;border:none;border-radius:24px;font-family:'Prompt',sans-serif;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(255,107,157,0.4);transition:all 0.2s;display:flex;align-items:center;gap:8px;}
+.add-booking-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,107,157,0.5);}
+.cal-grid-wrap{background:white;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);background:linear-gradient(135deg,var(--blue),var(--blue-royal));}
+.cal-weekday{padding:12px 4px;text-align:center;font-size:13px;font-weight:700;color:white;}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:8px;background:var(--gray-100);}
+.cal-day{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;position:relative;background:white;border:2px solid transparent;min-width:36px;font-family:'Prompt',sans-serif;}
+.cal-day:hover{transform:scale(1.08);box-shadow:var(--shadow-sm);z-index:2;}
+.cal-day.empty{background:transparent;cursor:default;border:none;}
+.cal-day.empty:hover{transform:none;box-shadow:none;}
+.cal-day.today{border:3px solid var(--blue-royal);color:var(--blue-royal);background:var(--blue-pale);}
+.cal-day.has-booking{background:var(--pink);color:white;border-color:var(--pink-dark);}
+.cal-day.has-booking:hover{background:var(--pink-dark);}
+.cal-day.selected{box-shadow:0 0 0 3px var(--blue-royal);}
+.cal-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;padding:12px 16px;background:white;border-radius:var(--radius-sm);box-shadow:var(--shadow-sm);align-items:center;justify-content:center;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--gray-600);}
+.legend-dot{width:20px;height:20px;border-radius:6px;}
+.legend-dot.free{background:white;border:2px solid var(--gray-200);}
+.legend-dot.booked{background:var(--pink);}
+.legend-dot.today{background:var(--blue-pale);border:2px solid var(--blue-royal);}
+.day-detail{margin-top:20px;background:white;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+.day-detail-header{background:linear-gradient(135deg,var(--pink),var(--pink-dark));padding:14px 20px;display:flex;align-items:center;justify-content:space-between;}
+.day-detail-header h3{color:white;font-size:16px;font-weight:700;}
+.day-detail-body{padding:16px;}
+.booking-item{display:flex;gap:14px;padding:14px;border-radius:var(--radius-sm);background:var(--gray-50);margin-bottom:10px;border-left:4px solid var(--pink);transition:all 0.2s;}
+.booking-item:hover{background:var(--pink-pale);transform:translateX(4px);}
+.booking-time{min-width:80px;font-weight:700;font-size:14px;color:var(--blue-royal);text-align:center;background:var(--blue-pale);border-radius:var(--radius-sm);padding:6px 8px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;}
+.booking-time .time-range{font-size:11px;font-weight:600;color:var(--blue);}
+.booking-info{flex:1;}
+.booking-info .b-name{font-weight:700;font-size:14px;color:var(--gray-800);}
+.booking-info .b-meta{font-size:12px;color:var(--gray-600);margin-top:4px;display:flex;flex-wrap:wrap;gap:8px;}
+.booking-info .b-tag{padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;background:var(--blue-pale);color:var(--blue-royal);}
+.booking-actions{display:flex;align-items:center;}
+.btn-delete{width:34px;height:34px;border-radius:50%;border:2px solid var(--gray-200);background:white;color:var(--gray-400);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all 0.2s;}
+.btn-delete:hover{border-color:#EF4444;color:#EF4444;background:#FFF5F5;}
+.no-bookings{text-align:center;padding:32px;color:var(--gray-400);font-size:14px;}
+.no-bookings .icon{font-size:40px;margin-bottom:8px;}
+
+/* Room cards on homepage */
+.rooms-preview{margin-top:28px;}
+.rooms-preview h3{font-size:17px;font-weight:700;color:var(--blue);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.rooms-grid-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;}
+.room-preview-card{background:white;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);transition:all 0.2s;cursor:pointer;border:2px solid transparent;}
+.room-preview-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:var(--pink-light);}
+.room-preview-img{width:100%;height:120px;object-fit:cover;background:linear-gradient(135deg,var(--blue-pale),var(--pink-pale));display:flex;align-items:center;justify-content:center;font-size:40px;}
+.room-preview-img img{width:100%;height:120px;object-fit:cover;}
+.room-preview-info{padding:12px;}
+.room-preview-name{font-size:13px;font-weight:700;color:var(--blue);line-height:1.3;}
+.room-preview-status{font-size:11px;margin-top:4px;}
+.room-preview-status.free{color:#10B981;}
+.room-preview-status.busy{color:var(--pink-dark);}
+
+/* ── MODALS ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.6);backdrop-filter:blur(6px);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:white;border-radius:20px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,0.3);transform:translateY(24px) scale(0.96);transition:transform 0.3s cubic-bezier(0.34,1.3,0.64,1);}
+.modal-overlay.open .modal{transform:translateY(0) scale(1);}
+.modal-header{background:linear-gradient(135deg,var(--blue),var(--blue-royal));padding:20px 24px;display:flex;align-items:center;justify-content:space-between;border-radius:20px 20px 0 0;}
+.modal-header h2{color:white;font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px;}
+.modal-close{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.2);border:none;color:white;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.modal-close:hover{background:rgba(255,255,255,0.35);}
+.modal-body{padding:24px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.form-row.single{grid-template-columns:1fr;}
+@media(max-width:500px){.form-row{grid-template-columns:1fr;}}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-label{font-size:13px;font-weight:600;color:var(--gray-600);text-transform:uppercase;letter-spacing:0.5px;}
+.form-label .required{color:var(--pink);margin-left:2px;}
+.form-control{padding:12px 14px;border:2px solid var(--gray-200);border-radius:var(--radius-sm);font-family:'Prompt',sans-serif;font-size:14px;color:var(--gray-800);background:var(--gray-50);transition:all 0.2s;outline:none;}
+.form-control:focus{border-color:var(--pink);background:white;box-shadow:0 0 0 4px rgba(255,107,157,0.1);}
+select.form-control{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FF6B9D' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;background-color:var(--gray-50);}
+.time-hint{font-size:11px;color:var(--gray-400);margin-top:2px;}
+.error-msg{font-size:12px;color:#EF4444;font-weight:500;}
+.modal-footer{padding:16px 24px;border-top:2px solid var(--gray-100);display:flex;gap:12px;justify-content:flex-end;}
+.btn-cancel-modal{padding:10px 24px;background:white;border:2px solid var(--gray-200);border-radius:20px;font-family:'Prompt',sans-serif;font-size:14px;font-weight:600;color:var(--gray-600);cursor:pointer;transition:all 0.2s;}
+.btn-cancel-modal:hover{border-color:var(--gray-400);color:var(--gray-800);}
+.btn-submit-modal{padding:10px 28px;background:linear-gradient(135deg,var(--pink),var(--pink-dark));color:white;border:none;border-radius:20px;font-family:'Prompt',sans-serif;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(255,107,157,0.4);transition:all 0.2s;}
+.btn-submit-modal:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,107,157,0.5);}
+.confirm-modal{background:white;border-radius:20px;padding:32px;width:100%;max-width:380px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.3);transform:scale(0.9);transition:transform 0.3s cubic-bezier(0.34,1.3,0.64,1);}
+.modal-overlay.open .confirm-modal{transform:scale(1);}
+.confirm-icon{font-size:52px;margin-bottom:12px;}
+.confirm-title{font-size:18px;font-weight:700;color:var(--gray-800);margin-bottom:8px;}
+.confirm-text{font-size:14px;color:var(--gray-600);margin-bottom:24px;line-height:1.6;}
+.confirm-actions{display:flex;gap:12px;justify-content:center;}
+.btn-yes{padding:10px 32px;background:linear-gradient(135deg,#EF4444,#DC2626);color:white;border:none;border-radius:20px;font-family:'Prompt',sans-serif;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(239,68,68,0.3);transition:all 0.2s;}
+.btn-yes:hover{transform:translateY(-1px);}
+.btn-no{padding:10px 32px;background:white;border:2px solid var(--gray-200);border-radius:20px;font-family:'Prompt',sans-serif;font-size:14px;font-weight:600;color:var(--gray-600);cursor:pointer;transition:all 0.2s;}
+.btn-no:hover{border-color:var(--gray-400);color:var(--gray-800);}
+.pin-modal{background:white;border-radius:20px;padding:32px;width:100%;max-width:360px;box-shadow:0 24px 60px rgba(0,0,0,0.3);transform:scale(0.9);transition:transform 0.3s cubic-bezier(0.34,1.3,0.64,1);}
+.modal-overlay.open .pin-modal{transform:scale(1);}
+.pin-title{font-size:18px;font-weight:700;color:var(--blue);margin-bottom:6px;text-align:center;}
+.pin-desc{font-size:13px;color:var(--gray-600);margin-bottom:20px;text-align:center;line-height:1.6;}
+.pin-input{width:100%;padding:14px 16px;border:2px solid var(--blue-light);border-radius:var(--radius-sm);font-family:'Prompt',sans-serif;font-size:18px;font-weight:700;text-align:center;letter-spacing:6px;outline:none;transition:border-color 0.2s;}
+.pin-input:focus{border-color:var(--blue-royal);}
+.pin-input.shake{animation:shake 0.4s ease;border-color:#EF4444;}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}60%{transform:translateX(8px)}80%{transform:translateX(-4px)}}
+.pin-actions{display:flex;gap:12px;margin-top:20px;}
+.btn-pin-cancel{flex:1;padding:12px;background:white;border:2px solid var(--gray-200);border-radius:20px;font-family:'Prompt',sans-serif;font-size:14px;font-weight:600;color:var(--gray-600);cursor:pointer;transition:all 0.2s;}
+.btn-pin-submit{flex:1;padding:12px;background:linear-gradient(135deg,var(--blue-royal),var(--blue));color:white;border:none;border-radius:20px;font-family:'Prompt',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 12px rgba(37,99,235,0.3);}
+.btn-pin-submit:hover{transform:translateY(-1px);}
+
+/* ── LIST ── */
+.list-controls{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;align-items:center;}
+.search-input{flex:1;min-width:180px;padding:10px 16px;border:2px solid var(--gray-200);border-radius:20px;font-family:'Prompt',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;background:white;}
+.search-input:focus{border-color:var(--pink);}
+.filter-select{padding:10px 36px 10px 14px;border:2px solid var(--gray-200);border-radius:20px;font-family:'Prompt',sans-serif;font-size:13px;font-weight:600;color:var(--blue);background:white;cursor:pointer;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23FF6B9D' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-color:white;transition:border-color 0.2s;}
+.filter-select:focus{border-color:var(--pink);}
+.table-wrap{background:white;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+.data-table{width:100%;border-collapse:collapse;font-size:13px;}
+.data-table th{background:linear-gradient(135deg,var(--blue),var(--blue-royal));color:white;padding:12px 14px;text-align:left;font-weight:600;white-space:nowrap;}
+.data-table td{padding:12px 14px;border-bottom:1px solid var(--gray-100);vertical-align:middle;}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:var(--pink-pale);}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;background:var(--blue-pale);color:var(--blue-royal);}
+.badge.pink{background:var(--pink-pale);color:var(--pink-dark);}
+.table-overflow{overflow-x:auto;}
+.no-data{text-align:center;padding:40px;color:var(--gray-400);font-size:14px;}
+.no-data .icon{font-size:44px;margin-bottom:10px;}
+
+/* ── DASHBOARD ── */
+.dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:28px;}
+.stat-card{background:white;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-sm);border-top:4px solid var(--pink);text-align:center;transition:all 0.2s;}
+.stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow);}
+.stat-card:nth-child(2){border-top-color:var(--blue-royal);}
+.stat-card:nth-child(3){border-top-color:#8B5CF6;}
+.stat-card:nth-child(4){border-top-color:#10B981;}
+.stat-icon{font-size:32px;margin-bottom:8px;}
+.stat-value{font-size:28px;font-weight:800;color:var(--blue);}
+.stat-label{font-size:12px;color:var(--gray-400);font-weight:500;margin-top:4px;}
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;}
+.chart-card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+.chart-card-header{padding:16px 20px;background:linear-gradient(135deg,var(--blue-pale),white);border-bottom:2px solid var(--gray-100);display:flex;align-items:center;gap:10px;}
+.chart-card-header h3{font-size:15px;font-weight:700;color:var(--blue);}
+.chart-card-body{padding:20px;}
+
+/* ── ADMIN ── */
+.admin-login-wrap{min-height:60vh;display:flex;align-items:center;justify-content:center;}
+.admin-login-card{background:white;border-radius:20px;padding:40px;width:100%;max-width:420px;box-shadow:var(--shadow-lg);text-align:center;}
+.admin-login-icon{font-size:56px;margin-bottom:12px;}
+.admin-login-card h2{font-size:22px;font-weight:800;color:var(--blue);margin-bottom:6px;}
+.admin-login-card p{font-size:13px;color:var(--gray-400);margin-bottom:24px;}
+.admin-panel{display:none;}
+.admin-panel.visible{display:block;}
+.admin-topbar{background:linear-gradient(135deg,#0F172A,#1E3A8A);border-radius:var(--radius);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+.admin-topbar-left{display:flex;align-items:center;gap:12px;}
+.admin-badge{background:linear-gradient(135deg,var(--pink),var(--pink-dark));color:white;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:1px;}
+.admin-topbar h3{color:white;font-size:16px;font-weight:700;}
+.btn-logout{padding:8px 20px;background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.3);border-radius:20px;font-family:'Prompt',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.btn-logout:hover{background:rgba(239,68,68,0.3);border-color:#EF4444;}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-bottom:28px;}
+.admin-card{background:white;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+.admin-card-header{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--gray-100);}
+.admin-card-header h4{font-size:15px;font-weight:700;color:var(--blue);display:flex;align-items:center;gap:8px;}
+.admin-card-body{padding:16px;}
+.tag-list{display:flex;flex-direction:column;gap:8px;}
+.tag-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--gray-50);border-radius:var(--radius-sm);border-left:3px solid var(--pink);font-size:13px;font-weight:500;transition:all 0.2s;}
+.tag-row:hover{background:var(--pink-pale);}
+.tag-row .tag-name{flex:1;color:var(--gray-800);}
+.tag-row .tag-img{width:40px;height:30px;object-fit:cover;border-radius:4px;margin-right:8px;border:1px solid var(--gray-200);}
+.tag-actions{display:flex;gap:6px;}
+.btn-tag-edit,.btn-tag-del{width:28px;height:28px;border-radius:6px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all 0.2s;}
+.btn-tag-edit{background:var(--blue-pale);color:var(--blue-royal);}
+.btn-tag-edit:hover{background:var(--blue-royal);color:white;}
+.btn-tag-del{background:#FEF2F2;color:#EF4444;}
+.btn-tag-del:hover{background:#EF4444;color:white;}
+.add-tag-row{display:flex;gap:8px;margin-top:12px;}
+.add-tag-inp{flex:1;padding:10px 12px;border:2px solid var(--gray-200);border-radius:var(--radius-sm);font-family:'Prompt',sans-serif;font-size:13px;outline:none;transition:border-color 0.2s;}
+.add-tag-inp:focus{border-color:var(--pink);}
+.btn-add-tag{padding:10px 18px;background:linear-gradient(135deg,var(--pink),var(--pink-dark));color:white;border:none;border-radius:var(--radius-sm);font-family:'Prompt',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;white-space:nowrap;box-shadow:0 2px 8px rgba(255,107,157,0.3);}
+.btn-add-tag:hover{transform:translateY(-1px);}
+.admin-full{margin-top:0;}
+.admin-stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:20px;}
+.admin-stat{background:white;border-radius:var(--radius-sm);padding:16px;text-align:center;box-shadow:var(--shadow-sm);border-top:3px solid var(--blue-royal);}
+.admin-stat:nth-child(2){border-top-color:var(--pink);}
+.admin-stat:nth-child(3){border-top-color:#8B5CF6;}
+.admin-stat:nth-child(4){border-top-color:#EF4444;}
+.admin-stat .sv{font-size:24px;font-weight:800;color:var(--blue);}
+.admin-stat .sl{font-size:11px;color:var(--gray-400);font-weight:500;}
+.admin-search-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+.badge-hidden{background:#FEF2F2;color:#EF4444;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600;}
+.badge-active{background:#ECFDF5;color:#10B981;font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600;}
+.btn-restore{padding:4px 10px;background:#ECFDF5;color:#10B981;border:1px solid #A7F3D0;border-radius:6px;font-family:'Prompt',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.btn-restore:hover{background:#10B981;color:white;}
+.btn-edit-booking{padding:4px 10px;background:var(--blue-pale);color:var(--blue-royal);border:1px solid #BFDBFE;border-radius:6px;font-family:'Prompt',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.btn-edit-booking:hover{background:var(--blue-royal);color:white;}
+.btn-perm-del{padding:4px 10px;background:#FEF2F2;color:#EF4444;border:1px solid #FECACA;border-radius:6px;font-family:'Prompt',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.btn-perm-del:hover{background:#EF4444;color:white;}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--gray-50);border-radius:var(--radius-sm);margin-bottom:10px;}
+.setting-row label{font-size:14px;font-weight:600;color:var(--gray-700);}
+.setting-toggle{width:48px;height:26px;border-radius:13px;background:var(--gray-200);position:relative;cursor:pointer;transition:background 0.3s;border:none;flex-shrink:0;}
+.setting-toggle.on{background:var(--blue-royal);}
+.setting-toggle::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:white;top:3px;left:3px;transition:left 0.3s;box-shadow:0 1px 4px rgba(0,0,0,0.2);}
+.setting-toggle.on::after{left:25px;}
+.export-btn{padding:10px 20px;border:none;border-radius:var(--radius-sm);font-family:'Prompt',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:8px;}
+.btn-export-csv{background:#10B981;color:white;box-shadow:0 2px 8px rgba(16,185,129,0.3);}
+.btn-export-csv:hover{background:#059669;}
+.btn-clear-all{background:#EF4444;color:white;box-shadow:0 2px 8px rgba(239,68,68,0.3);}
+.btn-clear-all:hover{background:#DC2626;}
+
+/* Upload zones */
+.upload-zone{border:2px dashed var(--gray-200);border-radius:var(--radius-sm);padding:20px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--gray-50);position:relative;overflow:hidden;}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--pink);background:var(--pink-pale);}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-zone .uz-icon{font-size:32px;margin-bottom:6px;}
+.upload-zone p{font-size:13px;color:var(--gray-600);font-weight:500;}
+.upload-zone span{font-size:11px;color:var(--gray-400);}
+.preview-img{width:100%;max-height:140px;object-fit:cover;border-radius:var(--radius-sm);margin-top:10px;border:2px solid var(--gray-200);}
+
+/* Google Sheets config */
+.gs-status{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--gray-50);border-radius:var(--radius-sm);margin-bottom:12px;}
+.gs-status-dot{width:10px;height:10px;border-radius:50%;}
+.gs-status-dot.connected{background:#10B981;}
+.gs-status-dot.disconnected{background:#EF4444;}
+.gs-status-dot.testing{background:#F59E0B;animation:pulse 1s infinite;}
+.gs-status-text{font-size:13px;font-weight:600;}
+.btn-gs-test{padding:8px 16px;background:var(--blue-royal);color:white;border:none;border-radius:8px;font-family:'Prompt',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.btn-gs-test:hover{background:var(--blue);}
+.gs-instructions{background:var(--blue-pale);border-radius:var(--radius-sm);padding:14px;font-size:12px;color:var(--blue);line-height:1.8;}
+.gs-instructions code{background:rgba(37,99,235,0.1);padding:2px 6px;border-radius:4px;font-family:monospace;font-size:11px;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:28px;right:24px;background:var(--blue);color:white;padding:14px 22px;border-radius:12px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;box-shadow:0 8px 28px rgba(0,0,0,0.25);z-index:900;transform:translateY(80px);opacity:0;transition:all 0.4s cubic-bezier(0.34,1.3,0.64,1);border-left:4px solid var(--pink);max-width:360px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.error{border-left-color:#EF4444;background:#1F2937;}
+.toast.success{border-left-color:#10B981;}
+
+/* ── CONFETTI ── */
+.confetti-piece{position:fixed;width:10px;height:14px;border-radius:2px;top:-20px;z-index:9999;animation:confettiFall linear forwards;pointer-events:none;}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0deg);opacity:1;}100%{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+
+/* ── USER LOGIN BAR ── */
+.user-login-bar{background:linear-gradient(135deg,#0F172A,#1E3A8A);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.user-login-bar .ulb-left{display:flex;align-items:center;gap:10px;}
+.user-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--pink-dark));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:white;flex-shrink:0;}
+.user-info-name{font-size:14px;font-weight:700;color:white;}
+.user-info-dept{font-size:11px;color:rgba(255,255,255,0.6);}
+.user-login-btn{padding:7px 18px;background:rgba(255,255,255,0.12);color:white;border:1px solid rgba(255,255,255,0.3);border-radius:20px;font-family:'Prompt',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:6px;}
+.user-login-btn:hover{background:rgba(255,255,255,0.22);}
+.user-login-btn.logout{border-color:rgba(239,68,68,0.5);}
+.user-login-btn.logout:hover{background:rgba(239,68,68,0.25);}
+/* User login modal */
+.user-modal{background:white;border-radius:20px;width:100%;max-width:440px;box-shadow:0 24px 60px rgba(0,0,0,0.35);transform:scale(0.9) translateY(20px);transition:transform 0.3s cubic-bezier(0.34,1.3,0.64,1);}
+.modal-overlay.open .user-modal{transform:scale(1) translateY(0);}
+.user-modal-hero{background:linear-gradient(135deg,#0F172A,#1E3A8A);padding:28px 24px 20px;border-radius:20px 20px 0 0;text-align:center;}
+.user-modal-hero h2{color:white;font-size:20px;font-weight:800;margin-top:8px;}
+.user-modal-hero p{color:rgba(255,255,255,0.65);font-size:13px;margin-top:4px;}
+/* Activity log */
+.activity-row{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--radius-sm);background:var(--gray-50);margin-bottom:8px;border-left:3px solid var(--blue-royal);transition:all 0.2s;}
+.activity-row:hover{background:var(--blue-pale);}
+.activity-dot{width:8px;height:8px;border-radius:50%;background:var(--blue-royal);flex-shrink:0;}
+.activity-dot.login{background:#10B981;}
+.activity-dot.logout{background:#EF4444;}
+.activity-dot.book{background:var(--pink);}
+/* PIN reveal */
+.pin-reveal-wrap{display:inline-flex;align-items:center;gap:4px;}
+.pin-eye-btn{background:none;border:none;cursor:pointer;font-size:14px;padding:2px 4px;border-radius:4px;line-height:1;transition:background 0.15s;}
+.pin-eye-btn:hover{background:var(--gray-100);}
+.pin-dots{font-size:14px;letter-spacing:2px;color:var(--gray-400);}
+.activity-meta{flex:1;}
+.activity-meta .a-name{font-size:13px;font-weight:700;color:var(--gray-800);}
+.activity-meta .a-detail{font-size:11px;color:var(--gray-400);}
+.activity-time{font-size:11px;color:var(--gray-400);white-space:nowrap;}
+/* Online badge */
+.online-badge{display:inline-flex;align-items:center;gap:4px;background:#ECFDF5;color:#065F46;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;}
+.online-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:#10B981;animation:pulse 2s infinite;}
+/* Admin user management */
+.user-row{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--gray-50);border-radius:var(--radius-sm);margin-bottom:8px;border-left:3px solid var(--pink);transition:all 0.2s;}
+.user-row:hover{background:var(--pink-pale);}
+.user-row .ur-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--pink-dark));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:white;flex-shrink:0;}
+.user-row .ur-info{flex:1;}
+.user-row .ur-name{font-size:13px;font-weight:700;color:var(--gray-800);}
+.user-row .ur-meta{font-size:11px;color:var(--gray-400);}
+
+/* ── FOOTER ── */
+footer{background:linear-gradient(135deg,var(--blue),var(--blue-royal));color:white;text-align:center;padding:20px 16px;margin-top:40px;}
+footer p{font-size:13px;opacity:0.9;line-height:1.8;}
+footer strong{color:var(--pink-light);}
+
+@media(max-width:768px){.cal-day{font-size:12px;min-width:30px;}.data-table{font-size:12px;}.data-table td,.data-table th{padding:8px 10px;}.form-row{grid-template-columns:1fr;}.header-inner{padding:16px;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="sync-indicator" id="sync-indicator">
+    <div class="sync-dot" id="sync-dot"></div>
+    <span id="sync-text">ออฟไลน์</span>
+  </div>
+  <div class="header-inner">
+    <div class="logo-wrap">
+      <img id="school-logo"
+           src="http://www.rajinibon.ac.th/home/school/images/Rajinibon-logo.gif"
+           alt="โรงเรียนราชินีบน"
+           onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='flex'">
+      <div id="logo-fallback" class="logo-placeholder" style="display:none">👑</div>
+    </div>
+    <div class="header-text">
+      <h1 id="header-title-line1">ระบบจองห้องแผนกมัธยมปลาย</h1>
+      <div class="school-name" id="header-title-line2">โรงเรียนราชินีบน</div>
+      <div class="en-title" id="header-title-en">Booking System</div>
+    </div>
+  </div>
+  <div class="header-divider"></div>
+</header>
+
+<!-- TABS -->
+<nav class="tabs">
+  <button class="tab-btn active" onclick="switchTab('calendar',this)">📅 หน้าหลัก</button>
+  <button class="tab-btn" onclick="switchTab('list',this)">📋 รายการจอง</button>
+  <button class="tab-btn" onclick="switchTab('dashboard',this)">📊 แดชบอร์ด</button>
+  <button class="tab-btn" onclick="switchTab('admin',this)" style="color:#7C3AED;font-weight:700;">🔐 ผู้ดูแลระบบ</button>
+</nav>
+
+<main>
+
+<!-- TAB 1: CALENDAR -->
+<div class="section active" id="sec-calendar">
+  <div class="cal-header">
+    <div class="cal-nav">
+      <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+      <div class="cal-month-title" id="cal-title"></div>
+      <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+    </div>
+    <div class="cal-jumper">
+      <select id="sel-month" onchange="jumpToMonth()"></select>
+      <select id="sel-year" onchange="jumpToYear()"></select>
+    </div>
+    <button class="cal-today-btn" onclick="goToday()">📍 วันนี้</button>
+    <button class="add-booking-btn" onclick="openBookingModal()">+ เพิ่มการจอง</button>
+  </div>
+  <div class="cal-grid-wrap">
+    <div class="cal-weekdays">
+      <div class="cal-weekday">อา</div><div class="cal-weekday">จ</div>
+      <div class="cal-weekday">อ</div><div class="cal-weekday">พ</div>
+      <div class="cal-weekday">พฤ</div><div class="cal-weekday">ศ</div>
+      <div class="cal-weekday">ส</div>
+    </div>
+    <div class="cal-days" id="cal-days"></div>
+  </div>
+  <div class="cal-legend">
+    <div class="legend-item"><div class="legend-dot free"></div>วันว่าง</div>
+    <div class="legend-item"><div class="legend-dot booked"></div>มีการจอง</div>
+    <div class="legend-item"><div class="legend-dot today"></div>วันนี้</div>
+  </div>
+  <div class="day-detail" id="day-detail" style="display:none">
+    <div class="day-detail-header">
+      <h3 id="day-detail-title">การจองวันที่ ...</h3>
+      <button class="add-booking-btn" style="font-size:12px;padding:6px 16px;" onclick="openBookingModal()">+ จองวันนี้</button>
+    </div>
+    <div class="day-detail-body" id="day-detail-body"></div>
+  </div>
+  <!-- Room preview -->
+  <div class="rooms-preview" id="rooms-preview-section">
+    <h3>🏫 ห้องทั้งหมดในระบบ</h3>
+    <div class="rooms-grid-preview" id="rooms-grid-preview"></div>
+  </div>
+</div>
+
+<!-- TAB 2: LIST -->
+<div class="section" id="sec-list">
+  <div class="list-controls">
+    <input class="search-input" type="text" id="search-inp" placeholder="🔍 ค้นหา..." oninput="renderList()">
+    <select class="filter-select" id="filter-room" onchange="renderList()"><option value="">ทุกห้อง</option></select>
+    <select class="filter-select" id="filter-dept" onchange="renderList()"><option value="">ทุกฝ่ายงาน</option></select>
+    <select class="filter-select" id="filter-month-list" onchange="renderList()"><option value="">ทุกเดือน</option></select>
+  </div>
+  <div class="table-wrap">
+    <div class="table-overflow">
+      <table class="data-table">
+        <thead><tr>
+          <th>#</th><th>วันที่กรอก</th><th>วันที่จอง</th><th>เวลา</th>
+          <th>ชื่อผู้จอง</th><th>ฝ่ายงาน</th><th>ห้อง</th><th>วัตถุประสงค์</th><th>จำนวนคน</th><th>จัดการ</th>
+        </tr></thead>
+        <tbody id="list-tbody"></tbody>
+      </table>
+    </div>
+    <div id="list-nodata" class="no-data" style="display:none"><div class="icon">📭</div>ไม่พบข้อมูลการจอง</div>
+  </div>
+</div>
+
+<!-- TAB 3: DASHBOARD -->
+<div class="section" id="sec-dashboard">
+  <div class="dash-stats" id="dash-stats"></div>
+  <div class="charts-grid">
+    <div class="chart-card"><div class="chart-card-header"><span>🏫</span><h3>จำนวนการจองแต่ละห้อง</h3></div><div class="chart-card-body"><canvas id="chartRoom"></canvas></div></div>
+    <div class="chart-card"><div class="chart-card-header"><span>🏢</span><h3>การจองตามฝ่ายงาน</h3></div><div class="chart-card-body"><canvas id="chartDept"></canvas></div></div>
+    <div class="chart-card"><div class="chart-card-header"><span>📈</span><h3>แนวโน้มการจองรายเดือน</h3></div><div class="chart-card-body"><canvas id="chartTrend"></canvas></div></div>
+    <div class="chart-card"><div class="chart-card-header"><span>👥</span><h3>จำนวนผู้ใช้ห้องรวม</h3></div><div class="chart-card-body"><canvas id="chartUsers"></canvas></div></div>
+  </div>
+</div>
+
+<!-- TAB 4: ADMIN -->
+<div class="section" id="sec-admin">
+  <div id="admin-login-screen" class="admin-login-wrap">
+    <div class="admin-login-card">
+      <div class="admin-login-icon">🔐</div>
+      <h2>เข้าสู่ระบบผู้ดูแล</h2>
+      <p>กรุณากรอก Username และ Password เพื่อเข้าใช้งาน</p>
+      <div class="form-group" style="margin-bottom:14px;text-align:left;">
+        <label class="form-label">Username</label>
+        <input class="form-control" id="adm-user" type="text" placeholder="admin">
+      </div>
+      <div class="form-group" style="margin-bottom:20px;text-align:left;">
+        <label class="form-label">Password</label>
+        <input class="form-control" id="adm-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doAdminLogin()">
+      </div>
+      <div id="adm-login-err" style="display:none;color:#EF4444;font-size:13px;margin-bottom:14px;padding:8px 12px;background:#FEF2F2;border-radius:8px;">❌ Username หรือ Password ไม่ถูกต้อง</div>
+      <button class="btn-submit-modal" style="width:100%;padding:14px;font-size:15px;" onclick="doAdminLogin()">🔓 เข้าสู่ระบบ</button>
+    </div>
+  </div>
+
+  <div id="admin-panel-screen" class="admin-panel">
+    <div class="admin-topbar">
+      <div class="admin-topbar-left">
+        <span class="admin-badge">ADMIN</span>
+        <h3>🛠️ แผงควบคุมผู้ดูแลระบบ</h3>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span style="color:rgba(255,255,255,0.6);font-size:12px;">👤 admin</span>
+        <button class="btn-logout" onclick="doAdminLogout()">🚪 ออกจากระบบ</button>
+      </div>
+    </div>
+    <div class="admin-stat-row" id="admin-stat-row"></div>
+    <div style="display:flex;gap:0;background:white;border-radius:var(--radius);box-shadow:var(--shadow-sm);margin-bottom:20px;overflow:hidden;flex-wrap:wrap;">
+      <button class="tab-btn active" id="atab-appearance" onclick="switchAdminTab('appearance',this)" style="flex:1;justify-content:center;">🎨 หน้าเว็บ</button>
+      <button class="tab-btn" id="atab-rooms" onclick="switchAdminTab('rooms',this)" style="flex:1;justify-content:center;">🏫 ห้อง</button>
+      <button class="tab-btn" id="atab-depts" onclick="switchAdminTab('depts',this)" style="flex:1;justify-content:center;">🏢 แผนก</button>
+      <button class="tab-btn" id="atab-activity" onclick="switchAdminTab('activity',this)" style="flex:1;justify-content:center;">👥 กิจกรรมผู้ใช้</button>
+      <button class="tab-btn" id="atab-bookings" onclick="switchAdminTab('bookings',this)" style="flex:1;justify-content:center;">📋 การจอง</button>
+      <button class="tab-btn" id="atab-sheets" onclick="switchAdminTab('sheets',this)" style="flex:1;justify-content:center;">📊 Google Sheets</button>
+      <button class="tab-btn" id="atab-settings" onclick="switchAdminTab('settings',this)" style="flex:1;justify-content:center;">⚙️ ตั้งค่า</button>
+    </div>
+
+    <!-- SUB: APPEARANCE -->
+    <div id="asec-appearance" class="admin-full">
+      <div class="admin-grid">
+        <!-- System Name -->
+        <div class="admin-card">
+          <div class="admin-card-header"><h4>✏️ ชื่อระบบ</h4></div>
+          <div class="admin-card-body">
+            <div class="form-group" style="margin-bottom:12px;">
+              <label class="form-label">บรรทัดที่ 1 (ชื่อระบบ)</label>
+              <input class="form-control" id="site-line1" type="text" placeholder="ระบบจองห้องแผนกมัธยมปลาย">
+            </div>
+            <div class="form-group" style="margin-bottom:12px;">
+              <label class="form-label">บรรทัดที่ 2 (ชื่อโรงเรียน)</label>
+              <input class="form-control" id="site-line2" type="text" placeholder="โรงเรียนราชินีบน">
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label class="form-label">ภาษาอังกฤษ</label>
+              <input class="form-control" id="site-en" type="text" placeholder="Booking System">
+            </div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label class="form-label">Footer (ชื่อผู้จัดทำ)</label>
+              <input class="form-control" id="site-footer" type="text" placeholder="ครูวิศวะ จับจัด กลุ่มสาระฯ วิทยาศาสตร์ฯ">
+            </div>
+            <button class="btn-submit-modal" style="width:100%;" onclick="saveSiteConfig()">💾 บันทึกชื่อระบบ</button>
+          </div>
+        </div>
+        <!-- Logo Upload -->
+        <div class="admin-card">
+          <div class="admin-card-header"><h4>🖼️ โลโก้โรงเรียน</h4></div>
+          <div class="admin-card-body">
+            <div style="text-align:center;margin-bottom:14px;">
+              <div style="display:inline-block;width:88px;height:88px;border-radius:50%;border:3px solid var(--blue-royal);background:white;overflow:hidden;display:flex;align-items:center;justify-content:center;margin:0 auto;">
+                <img id="logo-preview-admin" src="http://www.rajinibon.ac.th/home/school/images/Rajinibon-logo.gif" style="width:82px;height:82px;object-fit:contain;" onerror="this.src=''">
+              </div>
+              <div style="font-size:11px;color:var(--gray-400);margin-top:6px;">โลโก้ปัจจุบัน</div>
+            </div>
+            <div class="upload-zone" id="logo-upload-zone">
+              <input type="file" accept="image/*" onchange="handleLogoUpload(this)">
+              <div class="uz-icon">🖼️</div>
+              <p>คลิกหรือลากไฟล์รูปโลโก้มาวาง</p>
+              <span>PNG, JPG, GIF, SVG (แนะนำ 200×200px)</span>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px;">
+              <button class="btn-add-tag" style="flex:1;" onclick="resetLogoToDefault()">🔄 ใช้โลโก้เดิม</button>
+              <button class="export-btn btn-export-csv" style="flex:1;" onclick="saveLogoConfig()">💾 บันทึกโลโก้</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB: ROOMS -->
+    <div id="asec-rooms" class="admin-full" style="display:none;">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h4>🏫 รายการห้องทั้งหมด</h4>
+          <span id="rooms-count-badge" class="badge pink"></span>
+        </div>
+        <div class="admin-card-body">
+          <div class="tag-list" id="admin-rooms-list"></div>
+          <hr style="border:1px solid var(--gray-100);margin:16px 0;">
+          <div style="font-size:13px;font-weight:700;color:var(--blue);margin-bottom:10px;">➕ เพิ่มห้องใหม่</div>
+          <div class="add-tag-row" style="flex-wrap:wrap;gap:10px;">
+            <input class="add-tag-inp" id="new-room-inp" type="text" placeholder="ชื่อห้องใหม่..." style="min-width:200px;">
+          </div>
+          <div style="margin-top:10px;">
+            <label class="form-label" style="margin-bottom:6px;display:block;">รูปภาพห้อง (ไม่บังคับ)</label>
+            <div class="upload-zone" style="padding:14px;">
+              <input type="file" accept="image/*" id="new-room-img-file" onchange="previewNewRoomImg(this)">
+              <div id="new-room-img-preview-wrap">
+                <div class="uz-icon">📷</div>
+                <p style="font-size:12px;">คลิกเพื่อเลือกรูปห้อง</p>
+              </div>
+            </div>
+          </div>
+          <button class="btn-add-tag" style="margin-top:12px;width:100%;" onclick="addRoom()">+ เพิ่มห้องใหม่</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB: DEPTS -->
+    <div id="asec-depts" class="admin-full" style="display:none;">
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h4>🏢 รายการแผนก/ฝ่ายงาน</h4>
+          <span id="depts-count-badge" class="badge pink"></span>
+        </div>
+        <div class="admin-card-body">
+          <div class="tag-list" id="admin-depts-list"></div>
+          <div class="add-tag-row" style="margin-top:16px;">
+            <input class="add-tag-inp" id="new-dept-inp" type="text" placeholder="ชื่อแผนก/ฝ่ายงานใหม่..." onkeydown="if(event.key==='Enter')addDept()">
+            <button class="btn-add-tag" onclick="addDept()">+ เพิ่มแผนก</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB: USERS -->
+    <!-- SUB: ACTIVITY (กิจกรรมผู้ใช้ + รหัสผ่าน) -->
+    <div id="asec-activity" class="admin-full" style="display:none;">
+      <div class="admin-grid" style="grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+
+        <!-- สถิติสรุป -->
+        <div class="admin-card">
+          <div class="admin-card-header"><h4>📊 สรุปผู้ใช้ล่าสุด</h4></div>
+          <div class="admin-card-body" id="activity-summary" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <!-- ค้นหา + ตัวกรอง -->
+        <div class="admin-card">
+          <div class="admin-card-header"><h4>🔍 ค้นหากิจกรรม</h4></div>
+          <div class="admin-card-body" style="display:flex;flex-direction:column;gap:10px;">
+            <input class="form-control" id="activity-search" type="text"
+              placeholder="ค้นหาชื่อ นามสกุล หรือห้อง..." oninput="renderActivity()">
+            <div style="display:flex;gap:8px;">
+              <select class="filter-select" id="activity-filter-type" onchange="renderActivity()" style="flex:1;">
+                <option value="">ทุกกิจกรรม</option>
+                <option value="book">📋 จองห้อง</option>
+                <option value="cancel">🗑️ ยกเลิกจอง</option>
+              </select>
+              <select class="filter-select" id="activity-filter-dept" onchange="renderActivity()" style="flex:1;">
+                <option value="">ทุกแผนก</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="export-btn btn-export-csv" style="flex:1;justify-content:center;" onclick="exportActivityCSV()">📥 Export CSV</button>
+              <button class="btn-add-tag" style="background:#EF4444;flex:1;" onclick="clearActivity()">🗑️ ล้างประวัติ</button>
+            </div>
+            <div style="font-size:12px;color:var(--gray-400);background:var(--gray-50);padding:8px 12px;border-radius:8px;border-left:3px solid var(--pink);">
+              🔐 Admin เท่านั้นที่เห็นรหัสผ่านในหน้านี้
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ตารางกิจกรรม -->
+      <div class="admin-card">
+        <div class="admin-card-header">
+          <h4>📜 ประวัติการใช้งานระบบ</h4>
+          <span id="activity-count-badge" class="badge" style="background:var(--blue-pale);color:var(--blue-royal);"></span>
+        </div>
+        <div class="admin-card-body" style="padding:0;">
+          <div class="table-overflow">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>วัน-เวลา</th>
+                  <th>กิจกรรม</th>
+                  <th>ชื่อ-นามสกุล</th>
+                  <th>แผนก</th>
+                  <th>รหัสผ่าน</th>
+                  <th>รายละเอียด</th>
+                </tr>
+              </thead>
+              <tbody id="activity-tbody"></tbody>
+            </table>
+          </div>
+          <div id="activity-nodata" class="no-data" style="display:none;"><div class="icon">📭</div>ยังไม่มีกิจกรรม</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUB: BOOKINGS -->
+    <div id="asec-bookings" class="admin-full" style="display:none;">
+      <div class="admin-search-bar">
+        <input class="search-input" id="adm-search" type="text" placeholder="🔍 ค้นหา..." oninput="renderAdminBookings()" style="flex:1;min-width:160px;">
+        <select class="filter-select" id="adm-filter-status" onchange="renderAdminBookings()">
+          <option value="">ทุกสถานะ</option><option value="active">ใช้งาน</option><option value="hidden">ถูกยกเลิก</option>
+        </select>
+        <select class="filter-select" id="adm-filter-room" onchange="renderAdminBookings()"><option value="">ทุกห้อง</option></select>
+        <button class="export-btn btn-export-csv" onclick="exportCSV()">📥 Export CSV</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-overflow">
+          <table class="data-table">
+            <thead><tr><th>#</th><th>สถานะ</th><th>วันที่จอง</th><th>เวลา</th><th>ชื่อ-นามสกุล</th><th>แผนก</th><th>ห้อง</th><th>วัตถุประสงค์</th><th>คน</th><th>จัดการ</th></tr></thead>
+            <tbody id="adm-tbody"></tbody>
+          </table>
+        </div>
+        <div id="adm-nodata" class="no-data" style="display:none;"><div class="icon">📭</div>ไม่พบข้อมูล</div>
+      </div>
+    </div>
+
+    <!-- SUB: GOOGLE SHEETS -->
+    <div id="asec-sheets" class="admin-full" style="display:none;">
+
+      <!-- Step indicator -->
+      <div style="display:flex;gap:0;margin-bottom:20px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);">
+        <div class="gs-step" id="gs-step-1" style="flex:1;padding:12px 16px;background:var(--blue-royal);color:white;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;">
+          <span style="width:24px;height:24px;border-radius:50%;background:white;color:var(--blue-royal);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;">1</span> สร้าง Google Sheet
+        </div>
+        <div class="gs-step" id="gs-step-2" style="flex:1;padding:12px 16px;background:var(--gray-200);color:var(--gray-600);font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;">
+          <span style="width:24px;height:24px;border-radius:50%;background:var(--gray-400);color:white;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;">2</span> ติดตั้ง Code.gs
+        </div>
+        <div class="gs-step" id="gs-step-3" style="flex:1;padding:12px 16px;background:var(--gray-200);color:var(--gray-600);font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;">
+          <span style="width:24px;height:24px;border-radius:50%;background:var(--gray-400);color:white;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;">3</span> ใส่ URL &amp; ซิงค์
+        </div>
+      </div>
+
+      <div class="admin-grid" style="grid-template-columns:1fr 1fr;gap:20px;">
+
+        <!-- LEFT: Setup guide -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+
+          <!-- Step 1 -->
+          <div class="admin-card">
+            <div class="admin-card-header" style="background:linear-gradient(135deg,#0F172A,#1E3A8A);">
+              <h4 style="color:white;">① สร้าง Google Sheet ใหม่</h4>
+            </div>
+            <div class="admin-card-body">
+              <div style="font-size:13px;color:var(--gray-600);line-height:2;">
+                1. เปิด <a href="https://sheets.google.com" target="_blank" style="color:var(--blue-royal);font-weight:700;">sheets.google.com</a><br>
+                2. กด <strong style="color:var(--blue);">+ Blank spreadsheet</strong><br>
+                3. ตั้งชื่อไฟล์ เช่น <code style="background:var(--blue-pale);padding:2px 6px;border-radius:4px;">ระบบจองห้อง</code><br>
+                4. Copy <strong>Sheet ID</strong> จาก URL:<br>
+                <div style="background:#0F172A;color:#86EFAC;padding:8px 12px;border-radius:6px;font-family:monospace;font-size:11px;margin-top:6px;word-break:break-all;">
+                  sheets.google.com/d/<span style="background:#15803D;padding:1px 4px;border-radius:3px;">1BxiM...SheetID...abc</span>/edit
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="admin-card">
+            <div class="admin-card-header" style="background:linear-gradient(135deg,#0F172A,#1E3A8A);">
+              <h4 style="color:white;">② ติดตั้ง Google Apps Script</h4>
+            </div>
+            <div class="admin-card-body">
+              <div style="font-size:13px;color:var(--gray-600);line-height:2;">
+                1. ใน Google Sheet → เมนู <strong>Extensions → Apps Script</strong><br>
+                2. ลบโค้ดเดิมทิ้งทั้งหมด<br>
+                3. วางโค้ดจากกล่องด้านขวา<br>
+                4. แก้ไข <code style="background:var(--pink-pale);padding:2px 6px;border-radius:4px;color:var(--pink-dark);">SHEET_ID</code> ให้ตรงกับ Sheet ของคุณ<br>
+                5. กด 💾 Save (Ctrl+S)<br>
+                6. กด <strong style="color:var(--blue);">Deploy → New deployment</strong><br>
+                7. เลือก Type: <strong>Web app</strong><br>
+                8. Execute as: <strong>Me</strong><br>
+                9. Who has access: <strong style="color:#10B981;">Anyone</strong><br>
+                10. กด <strong>Deploy</strong> → <strong>Authorize access</strong><br>
+                11. Copy <strong style="color:var(--pink-dark);">Web app URL</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="admin-card">
+            <div class="admin-card-header" style="background:linear-gradient(135deg,#0F172A,#1E3A8A);">
+              <h4 style="color:white;">③ เชื่อมต่อกับระบบ</h4>
+            </div>
+            <div class="admin-card-body">
+              <div class="form-group" style="margin-bottom:12px;">
+                <label class="form-label">Web App URL <span class="required">*</span></label>
+                <input class="form-control" id="gs-url" type="text"
+                  placeholder="https://script.google.com/macros/s/AKfy.../exec"
+                  style="font-size:12px;font-family:monospace;">
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <button class="btn-submit-modal" style="flex:1;padding:10px;" onclick="saveGSConfig()">💾 บันทึก URL</button>
+                <button class="btn-gs-test" style="flex:1;padding:10px;font-size:13px;" id="gs-test-btn" onclick="testGoogleSheets()">🔗 ทดสอบ</button>
+              </div>
+              <!-- Status bar -->
+              <div id="gs-status-bar" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;background:var(--gray-50);border:2px solid var(--gray-200);">
+                <div id="gs-dot" class="gs-status-dot disconnected"></div>
+                <span id="gs-status-text" style="font-size:13px;font-weight:600;color:var(--gray-600);">ยังไม่ได้เชื่อมต่อ</span>
+              </div>
+              <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="export-btn" style="background:#34A853;color:white;flex:1;justify-content:center;" onclick="syncToSheets()">🔄 ซิงค์ข้อมูล → Sheets</button>
+                <button class="export-btn" style="background:#4285F4;color:white;flex:1;justify-content:center;" onclick="pullFromSheets()">⬇️ ดึงข้อมูล ← Sheets</button>
+              </div>
+              <div id="gs-last-sync" style="font-size:11px;color:var(--gray-400);margin-top:8px;text-align:center;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Code.gs -->
+        <div class="admin-card" style="display:flex;flex-direction:column;display:none;">
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SUB: SETTINGS -->
+    <div id="asec-settings" class="admin-full" style="display:none;">
+      <div class="admin-grid">
+        <div class="admin-card">
+          <div class="admin-card-header"><h4>⚙️ ตั้งค่าระบบ</h4></div>
+          <div class="admin-card-body">
+            <div class="setting-row"><label>อนุญาตการจองย้อนหลัง</label><button class="setting-toggle" id="tog-backdate" onclick="toggleSetting('backdate')"></button></div>
+            <div class="setting-row"><label>แจ้งเตือนการจองซ้ำซ้อน</label><button class="setting-toggle on" id="tog-conflict" onclick="toggleSetting('conflict')"></button></div>
+            <div class="setting-row"><label>จำกัด 3 ชั่วโมงต่อการจอง</label><button class="setting-toggle on" id="tog-limit" onclick="toggleSetting('limit')"></button></div>
+            <div class="setting-row"><label>ซิงค์ Google Sheets อัตโนมัติ</label><button class="setting-toggle" id="tog-autosync" onclick="toggleSetting('autosync')"></button></div>
+          </div>
+        </div>
+        <div class="admin-card">
+          <div class="admin-card-header"><h4>🗄️ จัดการข้อมูล</h4></div>
+          <div class="admin-card-body" style="display:flex;flex-direction:column;gap:10px;">
+            <button class="export-btn btn-export-csv" style="width:100%;justify-content:center;" onclick="exportCSV()">📥 Export CSV</button>
+            <button class="export-btn" style="background:#3B82F6;color:white;width:100%;justify-content:center;" onclick="exportJSON()">📦 Export JSON Backup</button>
+            <button class="export-btn" style="background:#8B5CF6;color:white;width:100%;justify-content:center;" onclick="document.getElementById('import-json').click()">📤 Import JSON Restore</button>
+            <input type="file" id="import-json" accept=".json" style="display:none" onchange="importJSON(this)">
+            <hr style="border:1px solid var(--gray-100);">
+            <button class="export-btn btn-clear-all" style="width:100%;justify-content:center;" onclick="clearAllBookings()">🗑️ ล้างข้อมูลการจองทั้งหมด</button>
+          </div>
+        </div>
+        <div class="admin-card">
+          <div class="admin-card-header"><h4>🔑 เปลี่ยนรหัสผ่าน Admin</h4></div>
+          <div class="admin-card-body">
+            <div class="form-group" style="margin-bottom:12px;"><label class="form-label">รหัสผ่านใหม่</label><input class="form-control" id="new-pass-inp" type="password" placeholder="รหัสผ่านใหม่ (อย่างน้อย 4 ตัว)"></div>
+            <div class="form-group" style="margin-bottom:16px;"><label class="form-label">ยืนยันรหัสผ่าน</label><input class="form-control" id="confirm-pass-inp" type="password" placeholder="ยืนยันรหัสผ่าน"></div>
+            <button class="btn-submit-modal" style="width:100%;" onclick="changeAdminPass()">💾 บันทึกรหัสผ่าน</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <p>© 2026 <strong id="footer-sys-name">ระบบจองห้องแผนกมัธยมปลาย โรงเรียนราชินีบน</strong></p>
+  <p>จัดทำโดย <strong id="footer-author">ครูวิศวะ จับจัด กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี</strong></p>
+</footer>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="modal-booking">
+  <div class="modal">
+    <div class="modal-header"><h2>📝 เพิ่มการจองห้อง</h2><button class="modal-close" onclick="closeBookingModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">ชื่อ <span class="required">*</span></label><input class="form-control" id="f-fname" type="text" placeholder="ชื่อผู้จอง"></div><div class="form-group"><label class="form-label">นามสกุล <span class="required">*</span></label><input class="form-control" id="f-lname" type="text" placeholder="นามสกุลผู้จอง"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">รหัสครู (PIN) <span class="required">*</span></label><input class="form-control" id="f-pin" type="password" placeholder="อย่างน้อย 4 ตัว" maxlength="10"><div class="time-hint">⚠️ จำรหัสไว้สำหรับยกเลิกการจอง</div></div><div class="form-group"><label class="form-label">ฝ่ายงาน/แผนก <span class="required">*</span></label><select class="form-control" id="f-dept"><option value="">— เลือก —</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">วันที่จอง <span class="required">*</span></label><input class="form-control" id="f-date" type="date"></div><div class="form-group"><label class="form-label">ห้องที่จอง <span class="required">*</span></label><select class="form-control" id="f-room"><option value="">— เลือก —</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">เวลาเริ่ม <span class="required">*</span></label><select class="form-control" id="f-start"><option value="">— เลือก —</option></select></div><div class="form-group"><label class="form-label">เวลาสิ้นสุด</label><input class="form-control" id="f-end" type="text" readonly placeholder="อัตโนมัติ (3 ชม.)" style="background:#f3f4f6;cursor:not-allowed;"><div class="time-hint">⏱️ จองได้ครั้งละ 3 ชั่วโมง</div></div></div>
+      <div class="form-row single"><div class="form-group"><label class="form-label">วัตถุประสงค์ <span class="required">*</span></label><input class="form-control" id="f-purpose" type="text" placeholder="เช่น ประชุมผู้ปกครอง"></div></div>
+      <div class="form-row single"><div class="form-group"><label class="form-label">จำนวนผู้ใช้ (ไม่บังคับ)</label><input class="form-control" id="f-users" type="number" min="1" placeholder="จำนวนคน"></div></div>
+      <div id="form-error" class="error-msg" style="display:none;padding:8px 12px;background:#FFF5F5;border-radius:8px;border-left:3px solid #EF4444;"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-cancel-modal" onclick="closeBookingModal()">ยกเลิก</button><button class="btn-submit-modal" onclick="submitBooking()">💾 บันทึกการจอง</button></div>
+  </div>
+</div>
+
+<!-- UNIVERSAL CONFIRM MODAL -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="confirm-modal">
+    <div class="confirm-icon" id="confirm-icon">🗑️</div>
+    <div class="confirm-title" id="confirm-title">ยืนยันการดำเนินการ</div>
+    <div class="confirm-text" id="confirm-detail"></div>
+    <div class="confirm-actions">
+      <button class="btn-yes" id="confirm-yes-btn" onclick="confirmYes()">ใช่ ดำเนินการ</button>
+      <button class="btn-no" onclick="closeConfirm()">ยกเลิก</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN MODAL -->
+<div class="modal-overlay" id="modal-pin">
+  <div class="pin-modal">
+    <div style="text-align:center;font-size:44px;margin-bottom:10px;">🔐</div>
+    <div class="pin-title">ยืนยันตัวตน</div>
+    <div class="pin-desc">อุปกรณ์นี้ไม่ใช่อุปกรณ์ที่ใช้จอง<br>กรุณากรอกรหัสประจำตัวครูของผู้จอง</div>
+    <input class="pin-input" id="pin-input" type="password" maxlength="10" placeholder="● ● ● ●" oninput="clearPinError()">
+    <div id="pin-error" class="error-msg" style="display:none;margin-top:8px;text-align:center;"></div>
+    <div class="pin-actions"><button class="btn-pin-cancel" onclick="closePinModal()">ยกเลิก</button><button class="btn-pin-submit" onclick="submitPin()">ยืนยัน</button></div>
+  </div>
+</div>
+
+<!-- EDIT BOOKING MODAL (ADMIN) -->
+<div class="modal-overlay" id="modal-edit-booking">
+  <div class="modal">
+    <div class="modal-header" style="background:linear-gradient(135deg,#7C3AED,#4F46E5);"><h2>✏️ แก้ไขการจอง (Admin)</h2><button class="modal-close" onclick="closeEditModal()">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-row"><div class="form-group"><label class="form-label">ชื่อ</label><input class="form-control" id="edit-fname" type="text"></div><div class="form-group"><label class="form-label">นามสกุล</label><input class="form-control" id="edit-lname" type="text"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">แผนก</label><select class="form-control" id="edit-dept"></select></div><div class="form-group"><label class="form-label">ห้อง</label><select class="form-control" id="edit-room"></select></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">วันที่จอง</label><input class="form-control" id="edit-date" type="date"></div><div class="form-group"><label class="form-label">เวลาเริ่ม</label><select class="form-control" id="edit-start" onchange="calcEditEnd()"></select></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">เวลาสิ้นสุด</label><input class="form-control" id="edit-end" readonly style="background:#f3f4f6;cursor:not-allowed;"></div><div class="form-group"><label class="form-label">จำนวนผู้ใช้</label><input class="form-control" id="edit-users" type="number" min="1"></div></div>
+      <div class="form-row single"><div class="form-group"><label class="form-label">วัตถุประสงค์</label><input class="form-control" id="edit-purpose" type="text"></div></div>
+      <div id="edit-error" class="error-msg" style="display:none;padding:8px 12px;background:#FFF5F5;border-radius:8px;border-left:3px solid #EF4444;"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-cancel-modal" onclick="closeEditModal()">ยกเลิก</button><button class="btn-submit-modal" style="background:linear-gradient(135deg,#7C3AED,#4F46E5);" onclick="saveEditBooking()">💾 บันทึกการแก้ไข</button></div>
+  </div>
+</div>
+
+<!-- ROOM EDIT MODAL -->
+<div class="modal-overlay" id="modal-edit-room">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-header" style="background:linear-gradient(135deg,#0F172A,#1E40AF);"><h2>✏️ แก้ไขห้อง</h2><button class="modal-close" onclick="document.getElementById('modal-edit-room').classList.remove('open')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-room-idx">
+      <div class="form-group" style="margin-bottom:14px;"><label class="form-label">ชื่อห้อง</label><input class="form-control" id="edit-room-name" type="text"></div>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label class="form-label">รูปภาพห้อง</label>
+        <div id="edit-room-img-current" style="margin-bottom:8px;"></div>
+        <div class="upload-zone" style="padding:12px;">
+          <input type="file" accept="image/*" id="edit-room-img-file" onchange="previewEditRoomImg(this)">
+          <p style="font-size:12px;">คลิกเพื่อเปลี่ยนรูปห้อง</p>
+        </div>
+        <img id="edit-room-img-preview" style="display:none;width:100%;max-height:120px;object-fit:cover;border-radius:8px;margin-top:8px;border:2px solid var(--gray-200);">
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn-cancel-modal" onclick="document.getElementById('modal-edit-room').classList.remove('open')">ยกเลิก</button><button class="btn-submit-modal" onclick="saveEditRoom()">💾 บันทึก</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-msg">✅ บันทึกสำเร็จ</span></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  DYNAMIC DATA (persisted in localStorage)
+// ══════════════════════════════════════════════════════
+let ROOMS = JSON.parse(localStorage.getItem('rb_rooms') || 'null') || [
+  'ห้องอเนกประสงค์ 1 (ห้องใหญ่)','ห้องอเนกประสงค์ 2 (ข้างห้องพักครูคณิตศาสตร์)',
+  'ห้องอเนกประสงค์ 3 (ตรงข้ามห้องพิพิธภัณฑ์)','โรงอาหาร ม.5 ตึกทะเบียน',
+  'โรงอาหาร ม.6 ศาลาเพิ่มพูน','ห้องมัลติมีเดีย (ตึกวิทยาศาสตร์)'
+];
+let ROOM_IMAGES = JSON.parse(localStorage.getItem('rb_room_images') || '{}');
+let DEPTS = JSON.parse(localStorage.getItem('rb_depts') || 'null') || [
+  'แผนกมัธยมปลาย','กลุ่มสาระฯ คณิตศาสตร์','กลุ่มสาระฯ วิทยาศาสตร์ฯ',
+  'กลุ่มสาระฯ ภาษาไทย','กลุ่มสาระฯ สังคมศึกษาฯ','กลุ่มสาระฯ การงานอาชีพ',
+  'กลุ่มสาระฯ ภาษาต่างประเทศ','กลุ่มสาระฯ ศิลปะ','กลุ่มสาระฯ สุขศึกษาและพละฯ'
+];
+const TIMES_START=['07:00','07:30','08:00','08:30','09:00','09:30','10:00','10:30','11:00','11:30','12:00','12:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00','16:30','17:00','17:30','18:00','18:30'];
+const TH_MONTHS=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+
+let bookings=JSON.parse(localStorage.getItem('rb_bookings')||'[]');
+let deviceKey=localStorage.getItem('rb_device');
+if(!deviceKey){deviceKey='dev_'+Math.random().toString(36).slice(2,10);localStorage.setItem('rb_device',deviceKey);}
+let curYear=new Date().getFullYear(),curMonth=new Date().getMonth(),selectedDate=null,pendingDeleteId=null,charts={};
+let adminLoggedIn=false,editingBookingId=null;
+let ADMIN_PASS=localStorage.getItem('rb_admin_pass')||'admin123';
+let adminSettings=JSON.parse(localStorage.getItem('rb_settings')||'{"backdate":false,"conflict":true,"limit":true,"autosync":false}');
+let GS_URL=localStorage.getItem('rb_gs_url')||'';
+let newRoomImgData='';
+
+// Fake activityLog arrays for frontend without bugs
+let activityLog = JSON.parse(localStorage.getItem('rb_activity')||'[]');
+
+function saveBookings(){localStorage.setItem('rb_bookings',JSON.stringify(bookings));if(adminSettings.autosync&&GS_URL)syncToSheets();}
+function saveRooms(){localStorage.setItem('rb_rooms',JSON.stringify(ROOMS));}
+function saveRoomImages(){localStorage.setItem('rb_room_images',JSON.stringify(ROOM_IMAGES));}
+function saveDepts(){localStorage.setItem('rb_depts',JSON.stringify(DEPTS));}
+function logActivity(type, booking, detail) {
+  activityLog.unshift({ 
+    time: new Date().toISOString(), 
+    type,
+    name: booking.fname + ' ' + booking.lname,
+    dept: booking.dept,
+    detail,
+    pin: booking.pin 
+  });
+  if(activityLog.length > 500) activityLog.length = 500;
+  localStorage.setItem('rb_activity', JSON.stringify(activityLog));
+}
+
+// ══════════════════════════════════════════════════════
+//  SITE CONFIG
+// ══════════════════════════════════════════════════════
+let siteConfig=JSON.parse(localStorage.getItem('rb_site_config')||'null')||{
+  line1:'ระบบจองห้องแผนกมัธยมปลาย',
+  line2:'โรงเรียนราชินีบน',
+  en:'Booking System',
+  footer:'ครูวิศวะ จับจัด กลุ่มสาระการเรียนรู้วิทยาศาสตร์และเทคโนโลยี',
+  logoUrl:'http://www.rajinibon.ac.th/home/school/images/Rajinibon-logo.gif',
+  logoData:''
+};
+
+function applySiteConfig(){
+  document.getElementById('header-title-line1').textContent=siteConfig.line1||'ระบบจองห้องแผนกมัธยมปลาย';
+  document.getElementById('header-title-line2').textContent=siteConfig.line2||'โรงเรียนราชินีบน';
+  document.getElementById('header-title-en').textContent=siteConfig.en||'Booking System';
+  document.getElementById('footer-sys-name').textContent=(siteConfig.line1||'')+(siteConfig.line2?' '+siteConfig.line2:'');
+  document.getElementById('footer-author').textContent=siteConfig.footer||'';
+  document.getElementById('page-title').textContent=(siteConfig.line1||'')+(siteConfig.line2?' '+siteConfig.line2:'');
+  const logoSrc=siteConfig.logoData||siteConfig.logoUrl||'http://www.rajinibon.ac.th/home/school/images/Rajinibon-logo.gif';
+  document.getElementById('school-logo').src=logoSrc;
+  document.getElementById('logo-fallback').style.display='none';
+  document.getElementById('school-logo').style.display='block';
+}
+
+function saveSiteConfig(){
+  siteConfig.line1=document.getElementById('site-line1').value||siteConfig.line1;
+  siteConfig.line2=document.getElementById('site-line2').value||siteConfig.line2;
+  siteConfig.en=document.getElementById('site-en').value||siteConfig.en;
+  siteConfig.footer=document.getElementById('site-footer').value||siteConfig.footer;
+  localStorage.setItem('rb_site_config',JSON.stringify(siteConfig));
+  applySiteConfig();
+  showToast('✅ บันทึกชื่อระบบแล้ว');
+}
+
+function handleLogoUpload(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const data=e.target.result;
+    document.getElementById('logo-preview-admin').src=data;
+    siteConfig.logoData=data;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveLogoConfig(){
+  localStorage.setItem('rb_site_config',JSON.stringify(siteConfig));
+  applySiteConfig();
+  showToast('🖼️ บันทึกโลโก้แล้ว');
+}
+
+function resetLogoToDefault(){
+  siteConfig.logoData='';
+  siteConfig.logoUrl='http://www.rajinibon.ac.th/home/school/images/Rajinibon-logo.gif';
+  document.getElementById('logo-preview-admin').src=siteConfig.logoUrl;
+  localStorage.setItem('rb_site_config',JSON.stringify(siteConfig));
+  applySiteConfig();
+  showToast('🔄 รีเซตโลโก้แล้ว');
+}
+
+function loadAppearanceForm(){
+  document.getElementById('site-line1').value=siteConfig.line1||'';
+  document.getElementById('site-line2').value=siteConfig.line2||'';
+  document.getElementById('site-en').value=siteConfig.en||'';
+  document.getElementById('site-footer').value=siteConfig.footer||'';
+  const logoSrc=siteConfig.logoData||siteConfig.logoUrl||'';
+  document.getElementById('logo-preview-admin').src=logoSrc;
+}
+
+// ══════════════════════════════════════════════════════
+//  CALENDAR
+// ══════════════════════════════════════════════════════
+function buildSelectors(){
+  const ms=document.getElementById('sel-month');
+  if(ms) {
+    ms.innerHTML='';
+    TH_MONTHS.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.text=m;ms.appendChild(o);});
+  }
+  const ys=document.getElementById('sel-year');
+  if(ys) {
+    ys.innerHTML='';
+    const now=new Date().getFullYear();
+    for(let y=now;y<=now+5;y++){const o=document.createElement('option');o.value=y;o.text=y+543;ys.appendChild(o);}
+  }
+  if(ms) ms.value=curMonth;
+  if(ys) ys.value=curYear;
+}
+function jumpToMonth(){curMonth=+document.getElementById('sel-month').value;renderCal();}
+function jumpToYear(){curYear=+document.getElementById('sel-year').value;renderCal();}
+
+function renderCal(){
+  const selMonth = document.getElementById('sel-month');
+  if(selMonth) selMonth.value=curMonth;
+  const selYear = document.getElementById('sel-year');
+  if(selYear) selYear.value=curYear;
+  
+  const calTitle = document.getElementById('cal-title');
+  if(calTitle) calTitle.textContent=TH_MONTHS[curMonth]+' '+(curYear+543);
+  
+  const firstDay=new Date(curYear,curMonth,1).getDay();
+  const daysInMonth=new Date(curYear,curMonth+1,0).getDate();
+  const today=new Date();
+  const todayStr=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  const container=document.getElementById('cal-days');
+  if(container) {
+    container.innerHTML='';
+    for(let i=0;i<firstDay;i++){const d=document.createElement('div');d.className='cal-day empty';container.appendChild(d);}
+    for(let day=1;day<=daysInMonth;day++){
+      const ds=`${curYear}-${String(curMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+      const hasB=bookings.some(b=>b.date===ds&&!b.is_hidden);
+      const d=document.createElement('div');
+      d.className='cal-day'+(hasB?' has-booking':'')+(ds===todayStr?' today':'')+(ds===selectedDate?' selected':'');
+      d.textContent=day;d.onclick=()=>showDayDetail(ds);container.appendChild(d);
+    }
+  }
+  if(selectedDate)showDayDetail(selectedDate);
+  renderRoomsPreview();
+}
+
+function changeMonth(delta){
+  curMonth+=delta;if(curMonth<0){curMonth=11;curYear--;}else if(curMonth>11){curMonth=0;curYear++;}renderCal();
+}
+function goToday(){
+  const now=new Date();curYear=now.getFullYear();curMonth=now.getMonth();
+  selectedDate=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  renderCal();showDayDetail(selectedDate);
+}
+
+function showDayDetail(ds){
+  selectedDate=ds;
+  const[y,m,d]=ds.split('-');
+  const title = document.getElementById('day-detail-title');
+  if(title) title.textContent=`การจองวันที่ ${+d} ${TH_MONTHS[+m-1]} ${+y+543}`;
+  
+  const dd = document.getElementById('day-detail');
+  if(dd) dd.style.display='block';
+  
+  const body=document.getElementById('day-detail-body');
+  if(body) {
+    const bks=bookings.filter(b=>b.date===ds&&!b.is_hidden).sort((a,b)=>a.start.localeCompare(b.start));
+    if(!bks.length){body.innerHTML=`<div class="no-bookings"><div class="icon">📭</div>ไม่มีการจองในวันนี้</div>`;}
+    else{body.innerHTML=bks.map(b=>`<div class="booking-item"><div class="booking-time"><div>${b.start}</div><div class="time-range">↓</div><div>${b.end}</div></div><div class="booking-info"><div class="b-name">${b.fname} ${b.lname}</div><div class="b-meta"><span class="b-tag">🏢 ${b.dept}</span><span class="b-tag">🏫 ${b.room}</span><span class="b-tag">🎯 ${b.purpose}</span>${b.users?`<span class="b-tag">👥 ${b.users} คน</span>`:''}</div></div><div class="booking-actions"><button class="btn-delete" onclick="askDelete('${b.id}')" title="ยกเลิก">🗑️</button></div></div>`).join('');}
+  }
+}
+
+function renderRoomsPreview(){
+  const today=new Date().toISOString().split('T')[0];
+  const grid=document.getElementById('rooms-grid-preview');
+  if(grid) {
+      grid.innerHTML=ROOMS.map(r=>{
+        const imgSrc=ROOM_IMAGES[r]||'';
+        const busyNow=bookings.some(b=>b.room===r&&b.date===today&&!b.is_hidden);
+        return `<div class="room-preview-card" onclick="filterByRoom('${r.replace(/'/g,"\\'")}')">
+          ${imgSrc
+            ?`<img src="${imgSrc}" class="room-preview-img" alt="${r}">`
+            :`<div class="room-preview-img">🏫</div>`}
+          <div class="room-preview-info">
+            <div class="room-preview-name">${r}</div>
+            <div class="room-preview-status ${busyNow?'busy':'free'}">${busyNow?'🔴 มีการจองวันนี้':'🟢 ว่างวันนี้'}</div>
+          </div>
+        </div>`;
+      }).join('');
+  }
+}
+
+function filterByRoom(room){
+  switchTabById('list');
+  document.getElementById('filter-room').value=room;
+  renderList();
+}
+function switchTabById(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav.tabs .tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  document.querySelectorAll('nav.tabs .tab-btn').forEach(b=>{if(b.textContent.includes(id==='list'?'รายการ':id==='calendar'?'หน้าหลัก':''))b.classList.add('active');});
+  if(id==='list')renderList();
+}
+
+function showToast(msg, type='success') {
+  const toast = document.getElementById('toast');
+  if(toast) {
+    document.getElementById('toast-msg').textContent = msg;
+    toast.className = 'toast show ' + type;
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  BOOKING
+// ══════════════════════════════════════════════════════
+function refreshFormDropdowns() {
+    ['f-dept', 'edit-dept'].forEach(id => {
+        const el = document.getElementById(id);
+        if(el) {
+            el.innerHTML = '<option value="">— เลือก —</option>' + DEPTS.map(d => `<option value="${d}">${d}</option>`).join('');
+        }
+    });
+    ['f-room', 'edit-room'].forEach(id => {
+        const el = document.getElementById(id);
+        if(el) {
+            el.innerHTML = '<option value="">— เลือก —</option>' + ROOMS.map(d => `<option value="${d}">${d}</option>`).join('');
+        }
+    });
+}
+function openBookingModal(){
+  refreshFormDropdowns();
+  const sel=document.getElementById('f-start');
+  if(sel) {
+      sel.innerHTML='<option value="">— เลือกเวลา —</option>';
+      TIMES_START.forEach(t=>{const o=document.createElement('option');o.value=t;o.text=t;sel.appendChild(o);});
+      sel.onchange=calcEndTime;
+  }
+  document.getElementById('f-date').value=selectedDate||new Date().toISOString().split('T')[0];
+  document.getElementById('f-date').min=adminSettings.backdate?'':new Date().toISOString().split('T')[0];
+  document.getElementById('form-error').style.display='none';
+  ['f-fname','f-lname','f-pin','f-dept','f-date','f-room','f-start','f-end','f-purpose','f-users'].forEach(id=>{const el=document.getElementById(id);if(el){el.value='';el.classList.remove('error');}});
+  document.getElementById('modal-booking').classList.add('open');
+}
+function closeBookingModal(){document.getElementById('modal-booking').classList.remove('open');}
+
+function calcEndTime(){
+  const s=document.getElementById('f-start').value;if(!s){document.getElementById('f-end').value='';return;}
+  const[h,m]=s.split(':').map(Number),total=h*60+m+180;
+  document.getElementById('f-end').value=`${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`;
+}
+
+function triggerSuccess(){
+  showToast('✅ บันทึกการจองเรียบร้อยแล้ว!');
+}
+
+function submitBooking(){
+  const fname=document.getElementById('f-fname').value.trim();
+  const lname=document.getElementById('f-lname').value.trim();
+  const pin=document.getElementById('f-pin').value.trim();
+  const dept=document.getElementById('f-dept').value;
+  const date=document.getElementById('f-date').value;
+  const room=document.getElementById('f-room').value;
+  const start=document.getElementById('f-start').value;
+  const end=document.getElementById('f-end').value;
+  const purpose=document.getElementById('f-purpose').value.trim();
+  const users=document.getElementById('f-users').value;
+  document.getElementById('form-error').style.display='none';
+  if(!fname||!lname||!pin||!dept||!date||!room||!start||!purpose){
+    const e=document.getElementById('form-error');e.textContent='⚠️ กรุณากรอกข้อมูลให้ครบทุกช่องที่กำหนด';e.style.display='block';return;
+  }
+  if(pin.length<4){const e=document.getElementById('form-error');e.textContent='⚠️ รหัสครูต้องมีอย่างน้อย 4 ตัวอักษร';e.style.display='block';return;}
+  if(adminSettings.conflict){
+    const conflict=bookings.find(b=>b.date===date&&b.room===room&&!b.is_hidden&&!(end<=b.start||start>=b.end));
+    if(conflict){const e=document.getElementById('form-error');e.textContent=`❌ ห้อง "${room}" ถูกจองช่วง ${conflict.start}–${conflict.end} แล้ว`;e.style.display='block';return;}
+  }
+  const newB={id:'b'+Date.now()+Math.random().toString(36).slice(2,6),fname,lname,pin,dept,date,room,start,end,purpose,users:users||'',createdAt:new Date().toISOString(),deviceKey,is_hidden:false};
+  bookings.push(newB);saveBookings();closeBookingModal();
+  logActivity('book', newB, `จองห้อง ${room} วันที่ ${date} เวลา ${start}–${end}`);
+  selectedDate=date;const[y,m]=date.split('-');curYear=+y;curMonth=+m-1;
+  renderCal();showDayDetail(date);renderList();renderDashboard();
+  triggerSuccess();
+}
+
+
+// ══════════════════════════════════════════════════════
+//  ADMIN PANEL
+// ══════════════════════════════════════════════════════
+function doAdminLogin(){
+  const u = document.getElementById('adm-user').value;
+  const p = document.getElementById('adm-pass').value;
+  if(u==='admin' && p===ADMIN_PASS){
+    adminLoggedIn = true;
+    document.getElementById('admin-login-screen').style.display='none';
+    document.getElementById('admin-panel-screen').style.display='block';
+    document.getElementById('adm-login-err').style.display='none';
+    document.getElementById('adm-pass').value='';
+    switchAdminTab('appearance', document.getElementById('atab-appearance'));
+    renderAdminPanel();
+  } else {
+    document.getElementById('adm-login-err').style.display='block';
+  }
+}
+function doAdminLogout(){
+  adminLoggedIn = false;
+  document.getElementById('admin-panel-screen').style.display='none';
+  document.getElementById('admin-login-screen').style.display='flex';
+}
+
+function switchAdminTab(tab, el) {
+  document.querySelectorAll('.admin-full').forEach(s=>s.style.display='none');
+  document.querySelectorAll('#sec-admin .tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('asec-'+tab).style.display='block';
+  if(el) el.classList.add('active');
+  if(tab==='appearance') loadAppearanceForm();
+  if(tab==='rooms') renderAdminRooms();
+  if(tab==='depts') renderAdminDepts();
+  if(tab==='activity') renderActivity();
+  if(tab==='bookings') renderAdminBookings();
+  if(tab==='settings') renderSettings();
+}
+
+function renderAdminPanel() {
+  const active = bookings.filter(b=>!b.is_hidden);
+  document.getElementById('admin-stat-row').innerHTML = `
+    <div class="admin-stat-card"><div class="stat-icon pink">📋</div><div class="stat-info"><div class="stat-val">${active.length}</div><div class="stat-label">การจองใช้งาน</div></div></div>
+    <div class="admin-stat-card"><div class="stat-icon blue">🏫</div><div class="stat-info"><div class="stat-val">${ROOMS.length}</div><div class="stat-label">ห้องทั้งหมด</div></div></div>
+    <div class="admin-stat-card"><div class="stat-icon purple">👥</div><div class="stat-info"><div class="stat-val">${activityLog.length}</div><div class="stat-label">กิจกรรมล่าสุด</div></div></div>
+  `;
+}
+
+// APPEARANCE (handled in existing JS)
+
+// ROOMS
+function renderAdminRooms() {
+  document.getElementById('rooms-count-badge').textContent = ROOMS.length + ' ห้อง';
+  document.getElementById('admin-rooms-list').innerHTML = ROOMS.map((r,i)=>`
+    <div class="tag-item">
+      ${ROOM_IMAGES[r] ? `<img src="${ROOM_IMAGES[r]}" style="width:24px;height:24px;border-radius:4px;object-fit:cover;">` : '<span style="font-size:16px;">🏫</span>'}
+      <span>${r}</span>
+      <button class="btn-edit" onclick="openEditRoom('${r.replace(/'/g,"\\'")}', ${i})" style="margin-left:auto;background:none;border:none;cursor:pointer;" title="แก้ไข">✏️</button>
+      <button class="btn-del" onclick="deleteRoom(${i})" style="background:none;border:none;cursor:pointer;margin-left:4px;" title="ลบ">✕</button>
+    </div>
+  `).join('');
+}
+function addRoom() {
+  const n = document.getElementById('new-room-inp').value.trim();
+  if(!n) return;
+  if(ROOMS.includes(n)) { showToast('❌ มีชื่อห้องนี้อยู่แล้ว', 'error'); return; }
+  ROOMS.push(n);
+  if(newRoomImgData) ROOM_IMAGES[n] = newRoomImgData;
+  saveRooms(); saveRoomImages();
+  document.getElementById('new-room-inp').value = '';
+  document.getElementById('new-room-img-file').value = '';
+  document.getElementById('new-room-img-preview-wrap').innerHTML = '<div class="uz-icon">📷</div><p style="font-size:12px;">คลิกเพื่อเลือกรูปห้อง</p>';
+  newRoomImgData='';
+  renderAdminRooms(); showToast('🏫 เพิ่มห้องใหม่แล้ว'); renderCal();
+}
+function previewNewRoomImg(inp) {
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=e=>{
+    newRoomImgData = e.target.result;
+    document.getElementById('new-room-img-preview-wrap').innerHTML = `<img src="${newRoomImgData}" style="width:100%;height:80px;object-fit:cover;border-radius:8px;">`;
+  }; r.readAsDataURL(f);
+}
+function deleteRoom(i) {
+  const r = ROOMS[i];
+  if(confirm(`ลบห้อง "${r}" แน่ใจหรือไม่?`)) {
+    ROOMS.splice(i,1); delete ROOM_IMAGES[r];
+    saveRooms(); saveRoomImages(); renderAdminRooms(); renderCal();
+  }
+}
+function openEditRoom(name, idx) {
+  document.getElementById('edit-room-idx').value = idx;
+  document.getElementById('edit-room-name').value = name;
+  document.getElementById('edit-room-img-current').innerHTML = ROOM_IMAGES[name] ? `<img src="${ROOM_IMAGES[name]}" style="width:100px;border-radius:8px;">` : '';
+  document.getElementById('edit-room-img-preview').style.display='none';
+  document.getElementById('edit-room-img-file').value='';
+  document.getElementById('modal-edit-room').classList.add('open');
+}
+function previewEditRoomImg(inp) {
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=e=>{
+    const p=document.getElementById('edit-room-img-preview');
+    p.src = e.target.result; p.style.display='block';
+  }; r.readAsDataURL(f);
+}
+function saveEditRoom() {
+  const idx = document.getElementById('edit-room-idx').value;
+  const oldName = ROOMS[idx];
+  const newName = document.getElementById('edit-room-name').value.trim();
+  if(!newName) return;
+  
+  ROOMS[idx] = newName;
+  if(oldName !== newName) {
+    if(ROOM_IMAGES[oldName]) { ROOM_IMAGES[newName] = ROOM_IMAGES[oldName]; delete ROOM_IMAGES[oldName]; }
+    bookings.forEach(b => { if(b.room === oldName) b.room = newName; });
+    saveBookings();
+  }
+  const pf = document.getElementById('edit-room-img-preview');
+  if(pf.src && pf.style.display!=='none') { ROOM_IMAGES[newName] = pf.src; }
+  
+  saveRooms(); saveRoomImages();
+  document.getElementById('modal-edit-room').classList.remove('open');
+  renderAdminRooms(); showToast('💾 บันทึกแก้ไขห้องแล้ว'); renderCal(); renderList();
+}
+
+// DEPTS
+function renderAdminDepts() {
+  document.getElementById('depts-count-badge').textContent = DEPTS.length + ' แผนก';
+  document.getElementById('admin-depts-list').innerHTML = DEPTS.map((d,i)=>`
+    <div class="tag-item"><span>${d}</span><button class="btn-del" onclick="deleteDept(${i})" style="background:none;border:none;cursor:pointer;margin-left:auto;" title="ลบ">✕</button></div>
+  `).join('');
+}
+function addDept() {
+  const v = document.getElementById('new-dept-inp').value.trim();
+  if(!v) return;
+  if(!DEPTS.includes(v)) { DEPTS.push(v); saveDepts(); }
+  document.getElementById('new-dept-inp').value = '';
+  renderAdminDepts(); showToast('🏢 เพิ่มแผนกใหม่แล้ว');
+}
+function deleteDept(i) {
+  if(confirm(`ลบแผนก "${DEPTS[i]}" แน่ใจหรือไม่?`)) {
+    DEPTS.splice(i,1); saveDepts(); renderAdminDepts();
+  }
+}
+
+// ACTIVITY
+function renderActivity() {
+  const q = document.getElementById('activity-search').value.toLowerCase();
+  const t = document.getElementById('activity-filter-type').value;
+  const d = document.getElementById('activity-filter-dept').value;
+  
+  // Update dept filter dropdown if empty
+  const fd = document.getElementById('activity-filter-dept');
+  if(fd.options.length<=1) {
+    fd.innerHTML='<option value="">ทุกแผนก</option>' + DEPTS.map(x=>`<option value="${x}">${x}</option>`).join('');
+    fd.value = d;
+  }
+  
+  let list = activityLog;
+  if(q) list=list.filter(x=>x.name.toLowerCase().includes(q) || x.detail.toLowerCase().includes(q));
+  if(t) list=list.filter(x=>x.type===t);
+  if(d) list=list.filter(x=>x.dept===d);
+  
+  document.getElementById('activity-count-badge').textContent = list.length + ' รายการ';
+  document.getElementById('activity-summary').innerHTML = `
+    <div style="font-size:13px;color:var(--gray-600);">ทั้งหมด: <strong>${activityLog.length}</strong> กิจกรรม</div>
+    <div style="display:flex;gap:10px;"><div class="online-badge">🟢 จองห้อง ${activityLog.filter(a=>a.type==='book').length}</div><div class="online-badge" style="background:#FEE2E2;color:#991B1B;">🔴 ยกเลิก ${activityLog.filter(a=>a.type==='cancel').length}</div></div>
+  `;
+  
+  if(!list.length) { document.getElementById('activity-tbody').innerHTML=''; document.getElementById('activity-nodata').style.display='block'; return;}
+  document.getElementById('activity-nodata').style.display='none';
+  document.getElementById('activity-tbody').innerHTML = list.map((a,i)=>{
+    const dt = new Date(a.time);
+    let ic = '📋', c = 'pink';
+    if(a.type==='cancel') {ic='🗑️'; c='red';}
+    return `<tr><td>${i+1}</td><td><div class="activity-time">${dt.toLocaleString('th-TH')}</div></td><td><span class="badge ${c}"> ${ic} ${a.type==='book'?'จองห้อง':'ยกเลิกจอง'}</span></td><td><strong>${a.name}</strong></td><td>${a.dept}</td><td><div class="pin-reveal-wrap"><span class="pin-dots">••••</span><span class="actual-pin" style="display:none;font-family:monospace;font-weight:700;letter-spacing:1px;color:var(--pink);">${a.pin}</span><button class="pin-eye-btn" onclick="togglePin(this)">👁️</button></div></td><td style="font-size:12px;color:var(--gray-600);">${a.detail}</td></tr>`;
+  }).join('');
+}
+function togglePin(btn) {
+  const wp = btn.parentElement;
+  const dots = wp.querySelector('.pin-dots');
+  const act = wp.querySelector('.actual-pin');
+  if(act.style.display==='none') { act.style.display=''; dots.style.display='none'; btn.textContent='🙈'; }
+  else { act.style.display='none'; dots.style.display=''; btn.textContent='��️'; }
+}
+function clearActivity() {
+  if(confirm('🗑️ คุณต้องการอัพเดทประวัติกิจกรรมทั้งหมดทิ้งใช่หรือไม่?')) { activityLog=[]; localStorage.setItem('rb_activity','[]'); renderActivity(); }
+}
+function exportActivityCSV() {
+  let csv="วันที่-เวลา,ประเภท,ชื่อผู้ทำรายการ,แผนก,รหัสพนักงาน/PIN,รายละเอียด\n";
+  activityLog.forEach(a=>csv+=`${new Date(a.time).toLocaleString('th-TH')},${a.type==='book'?'จองห้อง':'ยกเลิกจอง'},"${a.name}","${a.dept}","${a.pin}","${a.detail}"\n`);
+  const blob = new Blob(["\uFEFF"+csv], {type: 'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href=url; a.download="ActivityLog.csv"; a.click();
+}
+
+// ADMIN BOOKINGS
+function renderAdminBookings() {
+  const q = document.getElementById('adm-search').value.toLowerCase();
+  const s = document.getElementById('adm-filter-status').value;
+  const filterRoom = document.getElementById('adm-filter-room');
+  const r = filterRoom.value;
+  if(filterRoom.options.length<=1) {
+    filterRoom.innerHTML = '<option value="">ทุกห้อง</option>'+ROOMS.map(x=>`<option value="${x}">${x}</option>`).join('');
+    filterRoom.value = r;
+  }
+  
+  let data=bookings.slice().sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  if(q) data=data.filter(b=>`${b.fname}${b.lname}${b.room}${b.dept}${b.purpose}`.toLowerCase().includes(q));
+  if(s==='active') data=data.filter(b=>!b.is_hidden);
+  if(s==='hidden') data=data.filter(b=>b.is_hidden);
+  if(r) data=data.filter(b=>b.room===r);
+  
+  if(!data.length){document.getElementById('adm-tbody').innerHTML=''; document.getElementById('adm-nodata').style.display='block'; return;}
+  document.getElementById('adm-nodata').style.display='none';
+  document.getElementById('adm-tbody').innerHTML = data.map((b,i)=>`
+    <tr style="${b.is_hidden?'opacity:0.6;background:#f9fafb':''}">
+      <td>${i+1}</td>
+      <td><span class="badge ${b.is_hidden?'gray':'green'}">${b.is_hidden?'ถูกยกเลิก':'จองสำเร็จ'}</span></td>
+      <td>${b.date.split('-').reverse().join('/')}</td>
+      <td><span class="badge" style="background:#EFF6FF;color:#2563EB;">${b.start}–${b.end}</span></td>
+      <td>${b.fname} ${b.lname}</td>
+      <td>${b.dept}</td>
+      <td style="font-size:12px">${b.room}</td>
+      <td>${b.purpose}</td>
+      <td>${b.users||'-'}</td>
+      <td>
+        <div style="display:flex;gap:4px;">
+           ${!b.is_hidden?`
+             <button class="btn-edit" onclick="openEditModal('${b.id}')" title="แก้ไข" style="padding:4px 6px;background:var(--blue-pale);border:none;border-radius:4px;cursor:pointer;">✏️</button>
+             <button class="btn-delete" onclick="adminDeleteBooking('${b.id}')" title="ยกเลิก" style="padding:4px 6px;background:#FEE2E2;border:none;border-radius:4px;cursor:pointer;">🗑️</button>
+           `:`
+             <button class="btn-edit" onclick="adminRestoreBooking('${b.id}')" title="กู้คืน" style="padding:4px 6px;background:#D1FAE5;border:none;border-radius:4px;cursor:pointer;">⏱️</button>
+           `}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function adminDeleteBooking(id) {
+  if(confirm('ยกเลิกการจองนี้ใช่หรือไม่?')) {
+    const idx = bookings.findIndex(x=>x.id===id);
+    if(idx>-1) {
+      bookings[idx].is_hidden = true;
+      logActivity('cancel', bookings[idx], `[Admin] ยกเลิกการจอง`);
+      saveBookings(); renderAdminBookings(); renderCal(); renderList(); renderDashboard();
+      showToast('🗑️ ยกเลิกสำเร็จ','error');
+    }
+  }
+}
+function adminRestoreBooking(id) {
+  if(confirm('กู้คืนการจองนี้ใช่หรือไม่?')) {
+    const idx = bookings.findIndex(x=>x.id===id);
+    if(idx>-1) {
+      bookings[idx].is_hidden = false;
+      logActivity('book', bookings[idx], `[Admin] กู้คืนการจอง`);
+      saveBookings(); renderAdminBookings(); renderCal(); renderList(); renderDashboard();
+      showToast('⏱️ กู้คืนสำเร็จ');
+    }
+  }
+}
+
+function calcEditEnd() {
+  const s = document.getElementById('edit-start').value;
+  if(s) {
+    const[h,m]=s.split(':').map(Number);
+    const total=h*60+m+180;
+    document.getElementById('edit-end').value = `${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`;
+  }
+}
+function openEditModal(id) {
+  editingBookingId = id;
+  const b = bookings.find(x=>x.id===id);
+  if(!b) return;
+  document.getElementById('edit-id').value = id;
+  document.getElementById('edit-fname').value = b.fname;
+  document.getElementById('edit-lname').value = b.lname;
+  
+  const dSel = document.getElementById('edit-dept'); dSel.innerHTML = DEPTS.map(d=>`<option value="${d}">${d}</option>`).join(''); dSel.value = b.dept;
+  const rSel = document.getElementById('edit-room'); rSel.innerHTML = ROOMS.map(r=>`<option value="${r}">${r}</option>`).join(''); rSel.value = b.room;
+  
+  document.getElementById('edit-date').value = b.date;
+  
+  const sSel = document.getElementById('edit-start'); sSel.innerHTML = TIMES_START.map(t=>`<option value="${t}">${t}</option>`).join(''); sSel.value = b.start;
+  document.getElementById('edit-end').value = b.end;
+  
+  document.getElementById('edit-users').value = b.users || '';
+  document.getElementById('edit-purpose').value = b.purpose;
+  
+  document.getElementById('edit-error').style.display='none';
+  document.getElementById('modal-edit-booking').classList.add('open');
+}
+function closeEditModal() { document.getElementById('modal-edit-booking').classList.remove('open'); }
+function saveEditBooking() {
+  const id=document.getElementById('edit-id').value;
+  const fname=document.getElementById('edit-fname').value.trim();
+  const lname=document.getElementById('edit-lname').value.trim();
+  const dept=document.getElementById('edit-dept').value;
+  const room=document.getElementById('edit-room').value;
+  const date=document.getElementById('edit-date').value;
+  const start=document.getElementById('edit-start').value;
+  const end=document.getElementById('edit-end').value;
+  const users=document.getElementById('edit-users').value;
+  const purpose=document.getElementById('edit-purpose').value.trim();
+  
+  if(!fname||!lname||!date||!purpose) { document.getElementById('edit-error').textContent='⚠️ กรอกข้อมูลให้ครบ'; document.getElementById('edit-error').style.display='block'; return; }
+  
+  const idx = bookings.findIndex(x=>x.id===id);
+  if(idx>-1) {
+    bookings[idx] = {...bookings[idx], fname, lname, dept, room, date, start, end, users, purpose};
+    saveBookings();
+    renderAdminBookings(); renderCal(); renderList(); renderDashboard();
+    closeEditModal(); showToast('💾 บันทึกแก้ไขสำเร็จ');
+  }
+}
+
+// SETTINGS
+function renderSettings() {
+  document.getElementById('tog-backdate').className = 'setting-toggle ' + (adminSettings.backdate?'on':'');
+  document.getElementById('tog-conflict').className = 'setting-toggle ' + (adminSettings.conflict?'on':'');
+  document.getElementById('tog-limit').className    = 'setting-toggle ' + (adminSettings.limit?'on':'');
+  document.getElementById('tog-autosync').className = 'setting-toggle ' + (adminSettings.autosync?'on':'');
+}
+function toggleSetting(k) {
+  adminSettings[k] = !adminSettings[k];
+  localStorage.setItem('rb_settings', JSON.stringify(adminSettings));
+  renderSettings();
+  showToast(`✅ อัพเดตการตั้งค่าแล้ว`);
+}
+
+function clearAllBookings() {
+  if(confirm('🗑️ ลบข้อมูลการจองทั้งหมดแน่ใจหรือไม่? (ข้อมูลจะหายถาวร!)')) {
+    if(confirm('ย้ำเตือน!! คุณกำลังจะลบข้อมูลทั้งหมดใช่ไหม?')) {
+      bookings = []; saveBookings(); renderAdminBookings(); renderCal(); renderList(); renderDashboard();
+      showToast('🗑️ ล้างข้อมูลเรียบร้อย', 'error');
+    }
+  }
+}
+
+function exportCSV() {
+  let csv="Status,Date,Start,End,First Name,Last Name,Dept,Room,Purpose,Users\n";
+  bookings.forEach(b=>{ csv+=`${b.is_hidden?'Cancelled':'Active'},${b.date},${b.start},${b.end},"${b.fname}","${b.lname}","${b.dept}","${b.room}","${b.purpose}",${b.users||0}\n`; });
+  const blob = new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download="Bookings.csv"; a.click();
+}
+
+function exportJSON() {
+  const data = {bookings, ROOMS, ROOM_IMAGES, DEPTS, activityLog, siteConfig};
+  const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
+  const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download="SystemBackup.json"; a.click();
+}
+function importJSON(inp) {
+  const file = inp.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const d = JSON.parse(e.target.result);
+      if(d.bookings) { bookings=d.bookings; saveBookings(); }
+      if(d.ROOMS) { ROOMS=d.ROOMS; saveRooms(); }
+      if(d.ROOM_IMAGES) { ROOM_IMAGES=d.ROOM_IMAGES; saveRoomImages(); }
+      if(d.DEPTS) { DEPTS=d.DEPTS; saveDepts(); }
+      if(d.activityLog) { activityLog=d.activityLog; localStorage.setItem('rb_activity', JSON.stringify(activityLog)); }
+      if(d.siteConfig) { siteConfig=d.siteConfig; localStorage.setItem('rb_site_config', JSON.stringify(siteConfig)); applySiteConfig(); }
+      
+      inp.value=''; showToast('📦 คืนค่าข้อมูลเสร็จสมบูรณ์'); location.reload();
+    } catch(err) { showToast('❌ ไฟล์ไม่ถูกต้อง','error'); }
+  };
+  reader.readAsText(file);
+}
+
+function changeAdminPass() {
+  const np = document.getElementById('new-pass-inp').value;
+  const cf = document.getElementById('confirm-pass-inp').value;
+  if(np.length<4) { showToast('⚠️ รหัสต้องมี 4 ตัวขึ้นไป','error'); return; }
+  if(np!==cf) { showToast('❌ รหัสไม่ตรงกัน','error'); return; }
+  ADMIN_PASS = np; localStorage.setItem('rb_admin_pass', np);
+  document.getElementById('new-pass-inp').value=''; document.getElementById('confirm-pass-inp').value='';
+  showToast('🔑 เปลี่ยนรหัสผ่านสำเร็จ');
+}
+// ══════════════════════════════════════════════════════
+
+
+let _confirmCallback = null;
+function showConfirm(icon, title, detail, yesText, onYes, danger){
+  document.getElementById('confirm-icon').textContent  = icon  || '❓';
+  document.getElementById('confirm-title').textContent = title || 'ยืนยัน?';
+  document.getElementById('confirm-detail').textContent= detail|| '';
+  const btn = document.getElementById('confirm-yes-btn');
+  if(btn) {
+    btn.textContent = yesText || 'ยืนยัน';
+    btn.style.background = danger!==false
+      ? 'linear-gradient(135deg,#EF4444,#DC2626)'
+      : 'linear-gradient(135deg,#2563EB,#1E40AF)';
+  }
+  _confirmCallback = onYes || null;
+  document.getElementById('modal-confirm').classList.add('open');
+}
+function confirmYes(){
+  closeConfirm();
+  if(typeof _confirmCallback==='function') _confirmCallback();
+  _confirmCallback = null;
+}
+function closeConfirm(){
+  document.getElementById('modal-confirm').classList.remove('open');
+}
+
+function askDelete(id){
+  const b = bookings.find(x=>x.id===id);
+  if(!b) return;
+  pendingDeleteId = id;
+  showConfirm('🗑️','ยกเลิกการจองนี้?',
+    `ห้อง: ${b.room}\nวันที่: ${b.date}  เวลา: ${b.start}–${b.end}\nผู้จอง: ${b.fname} ${b.lname}`,
+    'ใช่ ยกเลิกการจอง', doCancel);
+}
+function doCancel(){
+  const b = bookings.find(x=>x.id===pendingDeleteId);
+  if(!b){ pendingDeleteId=null; return; }
+  if(b.deviceKey===deviceKey){
+    performHide(pendingDeleteId);
+    pendingDeleteId=null;
+    return;
+  }
+  document.getElementById('pin-input').value='';
+  document.getElementById('pin-error').style.display='none';
+  document.getElementById('modal-pin').classList.add('open');
+  setTimeout(()=>document.getElementById('pin-input').focus(),300);
+}
+function closePinModal(){
+  document.getElementById('modal-pin').classList.remove('open');
+  pendingDeleteId=null;
+}
+function clearPinError(){
+  document.getElementById('pin-error').style.display='none';
+  const pi = document.getElementById('pin-input');
+  if(pi) pi.classList.remove('shake');
+}
+function submitPin(){
+  const pin = document.getElementById('pin-input').value.trim();
+  const b   = bookings.find(x=>x.id===pendingDeleteId);
+  if(!b){ closePinModal(); return; }
+  if(pin===b.pin){
+    closePinModal();
+    performHide(pendingDeleteId);
+  } else {
+    const inp=document.getElementById('pin-input');
+    inp.classList.add('shake');
+    setTimeout(()=>inp.classList.remove('shake'),400);
+    document.getElementById('pin-error').textContent='❌ รหัสไม่ถูกต้อง';
+    document.getElementById('pin-error').style.display='block';
+    inp.value='';
+  }
+}
+function performHide(id){
+  const idx=bookings.findIndex(b=>b.id===id);
+  if(idx>-1){
+    const b=bookings[idx];
+    b.is_hidden=true;
+    logActivity('cancel', b, `ยกเลิกการจองห้อง ${b.room} วันที่ ${b.date}`);
+    saveBookings();
+  }
+  if(selectedDate) showDayDetail(selectedDate);
+  renderCal(); renderList(); renderDashboard();
+  showToast('🗑️ ยกเลิกการจองเรียบร้อยแล้ว','error');
+}
+
+function buildListFilters(){
+  const fm=document.getElementById('filter-month-list');
+  if(fm) {
+      fm.innerHTML='<option value="">ทุกเดือน</option>';
+      TH_MONTHS.forEach((m,i)=>{const o=document.createElement('option');o.value=String(i+1).padStart(2,'0');o.text=m;fm.appendChild(o);});
+  }
+}
+
+function renderList(){
+  const searchInp = document.getElementById('search-inp');
+  const q=(searchInp ? searchInp.value||'' : '').toLowerCase();
+  const filterRoom = document.getElementById('filter-room');
+  const room=filterRoom ? filterRoom.value : '';
+  const filterDept = document.getElementById('filter-dept');
+  const dept=filterDept ? filterDept.value : '';
+  const filterMonth = document.getElementById('filter-month-list');
+  const mon=filterMonth? filterMonth.value : '';
+  
+  let data=bookings.filter(b=>!b.is_hidden);
+  if(q)data=data.filter(b=>`${b.fname}${b.lname}${b.room}${b.dept}${b.purpose}`.toLowerCase().includes(q));
+  if(room)data=data.filter(b=>b.room===room);
+  if(dept)data=data.filter(b=>b.dept===dept);
+  if(mon)data=data.filter(b=>b.date&&b.date.split('-')[1]===mon);
+  
+  data.sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  const tbody=document.getElementById('list-tbody');
+  const nodata=document.getElementById('list-nodata');
+  if(tbody && nodata) {
+      if(!data.length){tbody.innerHTML='';nodata.style.display='block';return;}
+      nodata.style.display='none';
+      tbody.innerHTML=data.map((b,i)=>{
+        const created=new Date(b.createdAt);const createdStr=`${created.getDate()}/${created.getMonth()+1}/${created.getFullYear()+543}`;
+        const[y,m,d]=b.date.split('-');const dateStr=`${+d}/${+m}/${+y+543}`;
+        return `<tr><td>${i+1}</td><td>${createdStr}</td><td>${dateStr}</td><td><span class="badge">${b.start}–${b.end}</span></td><td>${b.fname} ${b.lname}</td><td><span class="badge pink">${b.dept}</span></td><td style="font-size:12px">${b.room}</td><td>${b.purpose}</td><td>${b.users||'-'}</td><td><button class="btn-delete" onclick="askDelete('${b.id}')" title="ยกเลิก">🗑️</button></td></tr>`;
+      }).join('');
+  }
+}
+
+const C=['#FF6B9D','#2563EB','#8B5CF6','#10B981','#F59E0B','#EF4444','#06B6D4','#EC4899','#14B8A6','#F97316'];
+function renderDashboard(){
+  const active=bookings.filter(b=>!b.is_hidden);
+  const totalUsers=active.reduce((s,b)=>s+(parseInt(b.users)||0),0);
+  const dashStats = document.getElementById('dash-stats');
+  if(dashStats) {
+      dashStats.innerHTML=[
+        {icon:'📋',val:active.length,label:'การจองทั้งหมด'},{icon:'🏫',val:ROOMS.length,label:'ห้องทั้งหมด'},
+        {icon:'👥',val:totalUsers,label:'ผู้ใช้ห้องรวม'},{icon:'📅',val:new Set(active.map(b=>b.date)).size,label:'วันที่มีการจอง'},
+      ].map(s=>`<div class="stat-card"><div class="stat-icon">${s.icon}</div><div class="stat-value">${s.val}</div><div class="stat-label">${s.label}</div></div>`).join('');
+  }
+
+  Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}});charts={};
+  
+  const tr = document.getElementById('chartRoom');
+  if(tr) {
+      const ctxR=tr.getContext('2d');
+      charts.room=new Chart(ctxR,{type:'bar',data:{labels:ROOMS.map(r=>r.length>18?r.slice(0,18)+'…':r),datasets:[{label:'การจอง',data:ROOMS.map(r=>active.filter(b=>b.room===r).length),backgroundColor:C,borderRadius:8,borderSkipped:false}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}});
+  }
+  const td = document.getElementById('chartDept');
+  if(td) {
+      const deptLabels=DEPTS.filter(d=>active.some(b=>b.dept===d));
+      const ctxD=td.getContext('2d');
+      charts.dept=new Chart(ctxD,{type:'doughnut',data:{labels:deptLabels,datasets:[{data:deptLabels.map(d=>active.filter(b=>b.dept===d).length),backgroundColor:C,borderWidth:3,borderColor:'white'}]},options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:14}}}}});
+  }
+  const tc = document.getElementById('chartTrend');
+  if(tc) {
+      const ctxT=tc.getContext('2d');
+      charts.trend=new Chart(ctxT,{type:'line',data:{labels:TH_MONTHS,datasets:[{label:'การจอง',data:TH_MONTHS.map((_,i)=>active.filter(b=>b.date&&b.date.split('-')[1]===String(i+1).padStart(2,'0')).length),borderColor:'#2563EB',backgroundColor:'rgba(37,99,235,0.1)',fill:true,tension:0.4,pointBackgroundColor:'#FF6B9D',pointRadius:5}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}});
+  }
+  const tu = document.getElementById('chartUsers');
+  if(tu) {
+      const ctxU=tu.getContext('2d');
+      charts.users=new Chart(ctxU,{type:'bar',data:{labels:ROOMS.map(r=>r.length>18?r.slice(0,18)+'…':r),datasets:[{label:'ผู้ใช้',data:ROOMS.map(r=>active.filter(b=>b.room===r).reduce((s,b)=>s+(parseInt(b.users)||0),0)),backgroundColor:'rgba(255,107,157,0.7)',borderColor:'#FF6B9D',borderWidth:2,borderRadius:8,borderSkipped:false}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{stepSize:1}}}}});
+  }
+}
+
+function switchTab(tab,el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav.tabs .tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('sec-'+tab).classList.add('active');
+  if(el) el.classList.add('active');
+  if(tab==='list')renderList();
+  if(tab==='dashboard')renderDashboard();
+  if(tab==='admin' && adminLoggedIn) {
+      renderAdminPanel();
+  }
+}
+
+function setSyncStatus(state, text){
+  // simplified because no sheets component now
+}
+
+// ======================= Init ========================
+document.addEventListener('DOMContentLoaded', () => {
+    applySiteConfig();
+    buildSelectors();
+    buildListFilters();
+    renderCal();
+    renderList();
+    renderDashboard();
+});
+</script>
+</body>
+</html>
